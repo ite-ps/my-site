@@ -120,6 +120,87 @@
     finishBootImmediately();
   }
 
+  // Фон: бегущие строки кода по краям
+  const codeBg = document.getElementById('code-bg');
+  if (codeBg) {
+    const snippets = [
+      'fun main() { println("hello, ite") }',
+      'val stack = listOf("kotlin", "compose", "room")',
+      '@Composable fun Profile() { Column { Text("Ite") } }',
+      'const reveal = (el) => el.classList.add("is-in")',
+      'document.querySelector(".terminal")?.focus()',
+      'git commit -m "ship the interface"',
+      'sudo dnf upgrade --refresh -y',
+      'nano ~/.config/noctty/config.toml',
+      'systemctl --user restart noctty',
+      'adb install -r habitsleep.apk',
+      'SELECT * FROM habits WHERE done = 1;',
+      'curl -sS https://ite.ayugram.dev | head -n 20',
+      'while (visible) { requestAnimationFrame(render) }',
+      'ssh ite@pavilion "uptime && neofetch"',
+    ];
+
+    const keywords = new Set([
+      'fun', 'val', 'var', 'const', 'let', 'return', 'if', 'else', 'class',
+      'object', 'import', 'from', 'new', 'async', 'await', 'do', 'while',
+      'for', 'in', 'SELECT', 'FROM', 'WHERE', 'fun',
+    ]);
+
+    const makeRun = (offset) => {
+      const run = document.createElement('span');
+      run.className = 'code-run';
+
+      const perRun = 10;
+      for (let index = 0; index < perRun; index += 1) {
+        const text = snippets[(index + offset) % snippets.length];
+        const piece = document.createElement('span');
+
+        text.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) {
+            piece.appendChild(document.createTextNode(part));
+            return;
+          }
+
+          const token = document.createElement('span');
+          let cls = '';
+          if (part.includes('"') || part.includes("'")) cls = 'tok-s';
+          else if (/^\d+$/.test(part)) cls = 'tok-n';
+          else if (keywords.has(part)) cls = 'tok-k';
+          else if (part.startsWith('//') || part.startsWith('#')) cls = 'tok-c';
+          if (cls) token.className = cls;
+          token.textContent = part;
+          piece.appendChild(token);
+        });
+
+        run.appendChild(piece);
+      }
+
+      return run;
+    };
+
+    const lineCount = Math.min(28, Math.max(12, Math.round((window.innerHeight || 900) / 56)));
+
+    for (let i = 0; i < lineCount; i += 1) {
+      const line = document.createElement('div');
+      line.className = 'code-line';
+      line.style.top = `${4 + i * (90 / Math.max(1, lineCount - 1))}%`;
+      line.style.setProperty('--o', (0.11 + (i % 4) * 0.03).toFixed(3));
+      line.style.setProperty('--dur', `${80 + (i * 37) % 90}s`);
+      line.style.setProperty('--dir', i % 2 ? 'reverse' : 'normal');
+      line.style.setProperty('--pulse', `${11 + (i * 5) % 10}s`);
+      line.style.setProperty('--delay', `${(i * 1.3).toFixed(1)}s`);
+      line.style.fontSize = `${10 + (i % 3)}px`;
+
+      const track = document.createElement('div');
+      track.className = 'code-track';
+      track.appendChild(makeRun(i));
+      track.appendChild(makeRun(i));
+      line.appendChild(track);
+      codeBg.appendChild(line);
+    }
+  }
+
   // Свечение карточек за курсором
   document.querySelectorAll('.card').forEach((card) => {
     card.addEventListener('pointermove', (e) => {
