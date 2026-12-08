@@ -422,8 +422,8 @@
       const ghLine = createEl('div', 'term-line');
       ghLine.appendChild(createEl('span', 'term-k', 'GitHub'));
       const ghVal = createEl('span', 'term-v');
-      const ghLink = createEl('a', 'term-link', 'lopaten1802-dotcom');
-      ghLink.href = 'https://github.com/lopaten1802-dotcom';
+      const ghLink = createEl('a', 'term-link', 'ite-ps');
+      ghLink.href = 'https://github.com/ite-ps';
       ghLink.target = '_blank';
       ghLink.rel = 'noopener noreferrer';
       ghVal.appendChild(ghLink);
@@ -544,7 +544,7 @@
         const out = createEl(
           'div',
           'term-out',
-          'Ite — @Lte_i (Telegram) • _ite_ps (Discord) • lopaten1802-dotcom (GitHub)'
+          'Ite — @Lte_i (Telegram) • _ite_ps (Discord) • ite-ps (GitHub)'
         );
         appendBlock(trimmed, out, { animItems: [out], animate });
         return;
