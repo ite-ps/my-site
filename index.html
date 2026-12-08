@@ -35,6 +35,8 @@
 </head>
 <body>
 
+  <a class="skip-link" href="#top">К содержанию</a>
+
   <!-- Фоновое ледяное свечение -->
   <div class="ambient" aria-hidden="true">
     <span class="blob b1"></span>
@@ -44,7 +46,7 @@
     <div class="veil"></div>
   </div>
 
-  <main class="wrap" id="top">
+  <main class="wrap" id="top" tabindex="-1">
 
     <!-- HERO -->
     <section class="hero" id="about" aria-label="Профиль">
@@ -63,7 +65,7 @@
               <span id="live-time">--:--:--</span>
             </span>
 
-            <span class="status-pill" title="Декоративный индикатор">
+            <span class="status-pill" title="Декоративный индикатор" aria-hidden="true">
               <span class="status-dot" aria-hidden="true"></span>
               <span>online</span>
             </span>
@@ -169,7 +171,7 @@
         </div>
 
         <div class="term-body" id="term-body">
-          <div class="term-history" id="term-history">
+          <div class="term-history" id="term-history" role="log" aria-live="polite" aria-label="Вывод терминала" tabindex="0">
             <div class="term-block term-boot" id="term-boot">
               <div class="term-prompt">
                 <span class="prompt-path">~/ite</span>
@@ -236,7 +238,7 @@
           <div class="term-statusbar">
             <div class="term-status-left">
               <span class="term-status-tag">pwsh • noctty</span>
-              <div class="term-quick" aria-label="Быстрые команды">
+              <div class="term-quick" role="group" aria-label="Быстрые команды">
                 <button type="button" class="term-chip" data-cmd="fastfetch">fastfetch</button>
                 <button type="button" class="term-chip" data-cmd="help">help</button>
                 <button type="button" class="term-chip" data-cmd="whoami">whoami</button>
@@ -263,12 +265,12 @@
               <polyline points="2 12 12 17 22 12"/>
               <polyline points="2 17 12 22 22 17"/>
             </svg>
-            Tech Stack &amp; Tools
+            Стек и инструменты
           </h2>
         </div>
 
         <div class="stack-group">
-          <div class="stack-name">Tools &amp; Workflow</div>
+          <div class="stack-name">Инструменты и рабочий процесс</div>
           <ul class="tech-list">
             <li class="tech">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
@@ -297,7 +299,7 @@
         </div>
 
         <div class="stack-group">
-          <div class="stack-name">OS &amp; Desktop</div>
+          <div class="stack-name">ОС и рабочий стол</div>
           <ul class="tech-list">
             <li class="tech">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">

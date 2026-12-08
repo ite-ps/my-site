@@ -5,17 +5,16 @@
 
   const introEnabled = document.documentElement.classList.contains('intro-anim');
   const terminalCard = document.querySelector('.terminal');
-  const stackCard = document.getElementById('stack');
   const termBoot = document.getElementById('term-boot');
   const bootCmdEl = document.getElementById('boot-cmd');
   const bootLines = termBoot ? Array.from(termBoot.querySelectorAll('.term-line')) : [];
 
-  const deferStack = Boolean(
-    introEnabled && terminalCard && stackCard && termBoot && bootCmdEl && bootLines.length
+  const bootEnabled = Boolean(
+    introEnabled && terminalCard && termBoot && bootCmdEl && bootLines.length
   );
 
   let bootStarted = false;
-  let bootDone = !deferStack;
+  let bootDone = !bootEnabled;
   const bootTimers = [];
 
   const scheduleBoot = (fn, delay) => {
@@ -40,11 +39,10 @@
     }
     bootLines.forEach((line) => line.classList.add('is-shown'));
     if (terminalCard) showItem(terminalCard);
-    if (stackCard) showItem(stackCard);
   };
 
   const startTerminalIntro = () => {
-    if (!deferStack || bootStarted || bootDone) return;
+    if (!bootEnabled || bootStarted || bootDone) return;
     bootStarted = true;
 
     const command = 'fastfetch';
@@ -52,8 +50,8 @@
     termBoot.classList.add('is-ready');
     bootCmdEl.classList.add('is-typing');
 
-    const startDelay = 120120;
-    const typeStep = 4545;
+    const startDelay = 120;
+    const typeStep = 45;
 
     for (let i = 1; i <= command.length; i += 1) {
       scheduleBoot(() => {
@@ -61,24 +59,28 @@
       }, startDelay + i * typeStep);
     }
 
-    const afterTyping = startDelay + command.length * typeStep + 110110;
+    const afterTyping = startDelay + command.length * typeStep + 110;
     scheduleBoot(() => {
       bootCmdEl.classList.remove('is-typing');
     }, afterTyping);
 
-    const lineStep = 6565;
+    const lineStep = 65;
     bootLines.forEach((line, index) => {
       scheduleBoot(() => {
         line.classList.add('is-shown');
-      }, afterTyping + 7070 + index * lineStep);
+      }, afterTyping + 70 + index * lineStep);
     });
 
-    const stackRevealDelay = afterTyping + 7070 + (bootLines.length - 1) * lineStep + 220220;
+    const doneAt = afterTyping + 70 + (bootLines.length - 1) * lineStep + 220;
     scheduleBoot(() => {
       bootDone = true;
-      showItem(stackCard);
-    }, stackRevealDelay);
+    }, doneAt);
   };
+
+  // Страховка: даже если IntersectionObserver не сработал, контент не останется скрытым.
+  if (bootEnabled) {
+    scheduleBoot(finishBootImmediately, 3000);
+  }
 
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(
@@ -86,19 +88,10 @@
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
 
-          if (deferStack && entry.target === stackCard) {
-            const termRect = terminalCard.getBoundingClientRect();
-            if (termRect.bottom < 0) {
-              finishBootImmediately();
-              observer.unobserve(stackCard);
-            }
-            return;
-          }
-
           showItem(entry.target);
           observer.unobserve(entry.target);
 
-          if (deferStack && entry.target === terminalCard) {
+          if (bootEnabled && entry.target === terminalCard) {
             startTerminalIntro();
           }
         });
@@ -112,12 +105,11 @@
     requestAnimationFrame(() => {
       const vh = window.innerHeight || document.documentElement.clientHeight;
       revealItems.forEach((el) => {
-        if (deferStack && el === stackCard) return;
         const rect = el.getBoundingClientRect();
         if (rect.top < vh && rect.bottom > 0) {
           showItem(el);
           observer.unobserve(el);
-          if (deferStack && el === terminalCard) {
+          if (bootEnabled && el === terminalCard) {
             startTerminalIntro();
           }
         }
@@ -551,10 +543,11 @@
       }
 
       if (e.key === 'Tab') {
+        if (e.shiftKey) return;
         const current = termInput.value.trim().toLowerCase();
         if (!current || current.includes(' ')) return;
         const match = commandsList.find((name) => name.startsWith(current));
-        if (match) {
+        if (match && match !== current) {
           e.preventDefault();
           termInput.value = match;
         }
