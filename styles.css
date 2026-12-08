@@ -1327,10 +1327,6 @@ h1 {
   transform: none;
 }
 
-.hero .reveal:nth-child(2) { transition-delay: .1s; }
-.hero .reveal:nth-child(3) { transition-delay: .18s; }
-.hero .reveal:nth-child(4) { transition-delay: .26s; }
-
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
   .hero { padding: 48px 0 34px; }

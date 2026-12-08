@@ -1,7 +1,24 @@
 (() => {
-  // Smooth reveal of elements on load and scroll
+  // Smooth reveal of elements on load and scroll.
+  // Tiles animate as they enter the viewport, with a small stagger
+  // between neighbouring tiles (noticeable on mobile while scrolling).
   const revealItems = document.querySelectorAll('.reveal');
-  const showItem = (el) => el.classList.add('is-in');
+  const showItem = (el) => {
+    if (el.classList.contains('is-in')) return;
+
+    const parent = el.parentElement;
+    if (parent) {
+      const siblings = Array.from(parent.children).filter(
+        (sibling) => sibling.classList && sibling.classList.contains('reveal')
+      );
+      const index = siblings.indexOf(el);
+      if (index > 0) {
+        el.style.transitionDelay = `${Math.min(index * 110, 440)}ms`;
+      }
+    }
+
+    el.classList.add('is-in');
+  };
 
   const introEnabled = document.documentElement.classList.contains('intro-anim');
   const terminalCard = document.querySelector('.terminal');
@@ -96,17 +113,18 @@
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.2, rootMargin: '0px 0px -10% 0px' }
     );
 
     revealItems.forEach((el) => observer.observe(el));
 
-    // Reveal elements visible on the first screen right away
+    // Reveal elements visible on the first screen right away;
+    // everything below the fold stays hidden until it scrolls in.
     requestAnimationFrame(() => {
       const vh = window.innerHeight || document.documentElement.clientHeight;
       revealItems.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        if (rect.top < vh && rect.bottom > 0) {
+        if (rect.top < vh - 40 && rect.bottom > 0) {
           showItem(el);
           observer.unobserve(el);
           if (bootEnabled && el === terminalCard) {
