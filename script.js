@@ -1,5 +1,5 @@
 (() => {
-  // Плавное появление элементов при загрузке и скролле
+  // Smooth reveal of elements on load and scroll
   const revealItems = document.querySelectorAll('.reveal');
   const showItem = (el) => el.classList.add('is-in');
 
@@ -77,7 +77,7 @@
     }, doneAt);
   };
 
-  // Страховка: даже если IntersectionObserver не сработал, контент не останется скрытым.
+  // Fallback: even if IntersectionObserver fails, content won't stay hidden.
   if (bootEnabled) {
     scheduleBoot(finishBootImmediately, 3000);
   }
@@ -101,7 +101,7 @@
 
     revealItems.forEach((el) => observer.observe(el));
 
-    // Сразу показываем видимые в первом экране элементы
+    // Reveal elements visible on the first screen right away
     requestAnimationFrame(() => {
       const vh = window.innerHeight || document.documentElement.clientHeight;
       revealItems.forEach((el) => {
@@ -120,7 +120,7 @@
     finishBootImmediately();
   }
 
-  // Фон: бегущие строки кода по краям
+  // Background: running code lines at the edges
   const codeBg = document.getElementById('code-bg');
   if (codeBg) {
     const snippets = [
@@ -201,7 +201,7 @@
     }
   }
 
-  // Свечение карточек за курсором
+  // Card glow following the cursor
   document.querySelectorAll('.card').forEach((card) => {
     card.addEventListener('pointermove', (e) => {
       const rect = card.getBoundingClientRect();
@@ -210,7 +210,7 @@
     });
   });
 
-  // Живые часы (локальное время посетителя)
+  // Live clock (visitor's local time)
   const timeEl = document.getElementById('live-time');
   const updateClock = () => {
     if (!timeEl) return;
@@ -225,13 +225,13 @@
   updateClock();
   setInterval(updateClock, 1000);
 
-  // Актуальный год в подвале
+  // Current year in the footer
   const yearEl = document.getElementById('year');
   if (yearEl) {
     yearEl.textContent = String(new Date().getFullYear());
   }
 
-  // Всплывающее уведомление (toast)
+  // Toast notification
   const toastEl = document.getElementById('toast');
   const toastTextEl = document.getElementById('toast-text');
   let toastTimer = null;
@@ -248,14 +248,14 @@
     }, 2400);
   };
 
-  // Копирование текста в буфер обмена с fallback
+  // Copy text to clipboard with fallback
   const copyText = async (text) => {
     if (navigator.clipboard && window.isSecureContext) {
       try {
         await navigator.clipboard.writeText(text);
         return true;
       } catch {
-        // fallback ниже
+        // fallback below
       }
     }
 
@@ -278,17 +278,17 @@
     return copied;
   };
 
-  // Кнопка копирования Discord
+  // Discord copy button
   const discordBtn = document.getElementById('copy-discord');
   if (discordBtn) {
     discordBtn.addEventListener('click', async () => {
       const handle = discordBtn.dataset.discord || '_ite_ps';
       const ok = await copyText(handle);
-      showToast(ok ? `Discord скопирован: ${handle}` : `Discord: ${handle}`);
+      showToast(ok ? `Discord copied: ${handle}` : `Discord: ${handle}`);
     });
   }
 
-  // Интерактивный терминал
+  // Interactive terminal
   const termBody = document.getElementById('term-body');
   const termHistory = document.getElementById('term-history');
   const termForm = document.getElementById('term-form');
@@ -364,16 +364,16 @@
 
     const createHelpNode = () => {
       const list = [
-        ['fastfetch', 'характеристики ноутбука'],
-        ['whoami', 'краткий профиль'],
-        ['stack', 'инструменты и ОС'],
-        ['socials', 'Telegram, GitHub и Discord'],
-        ['discord', 'скопировать Discord (_ite_ps)'],
-        ['ls', 'файлы в ~/ite'],
-        ['date', 'текущие дата и время'],
-        ['uname', 'сведения о системе'],
-        ['echo <текст>', 'вывести строку в терминал'],
-        ['clear', 'очистить вывод'],
+        ['fastfetch', 'laptop specs'],
+        ['whoami', 'short profile'],
+        ['stack', 'tools and OS'],
+        ['socials', 'Telegram, GitHub and Discord'],
+        ['discord', 'copy Discord (_ite_ps)'],
+        ['ls', 'files in ~/ite'],
+        ['date', 'current date and time'],
+        ['uname', 'system info'],
+        ['echo <text>', 'print a line to the terminal'],
+        ['clear', 'clear the output'],
       ];
 
       const grid = createEl('div', 'term-help-grid');
@@ -550,9 +550,9 @@
 
       if (cmd === 'discord') {
         const ok = await copyText('_ite_ps');
-        showToast(ok ? 'Discord скопирован: _ite_ps' : 'Discord: _ite_ps');
+        showToast(ok ? 'Discord copied: _ite_ps' : 'Discord: _ite_ps');
         const msg = ok
-          ? 'Discord (_ite_ps) скопирован в буфер обмена.'
+          ? 'Discord (_ite_ps) copied to clipboard.'
           : 'Discord: _ite_ps';
         const out = createEl('div', 'term-ok', msg);
         appendBlock(trimmed, out, { animItems: [out], animate });
@@ -594,7 +594,7 @@
       const err = createEl(
         'div',
         'term-err',
-        `Команда «${cmd}» не найдена. Введите help для списка команд.`
+        `Command "${cmd}" not found. Type help for the list of commands.`
       );
       appendBlock(trimmed, err, { animItems: [err], animate });
     };
