@@ -188,81 +188,14 @@ main.wrap {
 section[id],
 div[id],
 article[id] {
-  scroll-margin-top: 88px;
-}
-
-/* ---------- header ---------- */
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  background: rgba(4, 8, 18, .66);
-  border-bottom: 1px solid var(--line);
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  height: 66px;
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-weight: 600;
-  letter-spacing: -.02em;
-  font-size: 15px;
-  color: var(--ink);
-  flex-shrink: 0;
-}
-
-.brand::after {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--cyan);
-  box-shadow: 0 0 12px rgba(56, 189, 248, .9);
-}
-
-.nav-links {
-  display: flex;
-  gap: 20px;
-  margin-left: 8px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--dim);
-}
-
-.nav-links a {
-  white-space: nowrap;
-  transition: color .25s;
-}
-
-.nav-links a:hover {
-  color: var(--cyan);
-}
-
-.nav-right {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
+  scroll-margin-top: 32px;
 }
 
 .status-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 12px;
+  padding: 5px 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -323,7 +256,7 @@ article[id] {
 
 /* ---------- hero ---------- */
 .hero {
-  padding: 84px 0 38px;
+  padding: 76px 0 38px;
 }
 
 .hero-grid {
@@ -349,7 +282,7 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 10px 14px;
   margin-top: 24px;
   font-family: var(--font-mono);
   font-size: 13px;
@@ -775,13 +708,15 @@ h1 {
   align-items: baseline;
 }
 
-.intro-anim .term-boot .term-line {
+.intro-anim .term-boot .term-line,
+.intro-anim .term-anim-item {
   opacity: 0;
   transform: translateY(7px);
   transition: opacity .38s var(--ease), transform .38s var(--ease);
 }
 
-.intro-anim .term-boot .term-line.is-shown {
+.intro-anim .term-boot .term-line.is-shown,
+.intro-anim .term-anim-item.is-shown {
   opacity: 1;
   transform: none;
 }
@@ -813,9 +748,14 @@ h1 {
 
 .term-help-grid {
   display: grid;
-  grid-template-columns: minmax(105px, auto) 1fr;
-  gap: 6px 14px;
+  gap: 6px;
   font-size: 12.5px;
+}
+
+.term-help-row {
+  display: grid;
+  grid-template-columns: minmax(105px, auto) 1fr;
+  gap: 4px 14px;
   align-items: baseline;
 }
 
@@ -1119,25 +1059,13 @@ h1 {
 
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
-  .hero { padding: 52px 0 34px; }
+  .hero { padding: 48px 0 34px; }
   .hero-grid { grid-template-columns: 1fr; gap: 32px; }
   .profile-tile { max-width: 460px; width: 100%; }
   .duo { grid-template-columns: 1fr; padding-bottom: 56px; }
 }
 
 @media (max-width: 640px) {
-  .nav { height: 58px; gap: 12px; }
-  .nav-links {
-    gap: 12px;
-    margin-left: 2px;
-    font-size: 11px;
-    letter-spacing: .05em;
-  }
-  .status-pill {
-    padding: 5px 10px;
-    font-size: 10.5px;
-    gap: 6px;
-  }
   .wrap { padding: 0 18px; }
   h1 { font-size: clamp(68px, 20vw, 108px); }
   .social-btn { width: 100%; justify-content: center; padding: 12px 14px; }
@@ -1153,13 +1081,8 @@ h1 {
   .term-body { padding: 14px; font-size: 12.5px; }
   .term-block { padding: 13px; }
   .term-line { grid-template-columns: 78px 1fr; gap: 10px; }
-  .term-help-grid { grid-template-columns: 1fr; gap: 2px; }
-  .term-help-desc { margin-bottom: 6px; }
+  .term-help-row { grid-template-columns: 1fr; gap: 2px; margin-bottom: 4px; }
   .stack-card { padding: 22px; }
-}
-
-@media (max-width: 420px) {
-  .status-pill { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1172,6 +1095,7 @@ h1 {
   .js .reveal,
   .reveal,
   .intro-anim .term-boot .term-line,
+  .intro-anim .term-anim-item,
   .intro-anim .term-boot:not(.is-ready) .term-prompt .cmd {
     opacity: 1;
     transform: none;

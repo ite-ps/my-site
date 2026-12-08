@@ -44,24 +44,6 @@
     <div class="veil"></div>
   </div>
 
-  <!-- Шапка -->
-  <header class="site-header">
-    <div class="wrap nav">
-      <a href="#top" class="brand">ite</a>
-      <nav class="nav-links" aria-label="Разделы">
-        <a href="#about">Профиль</a>
-        <a href="#system">Ноутбук</a>
-        <a href="#stack">Стек</a>
-      </nav>
-      <div class="nav-right">
-        <span class="status-pill" title="Декоративный индикатор">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span>online</span>
-        </span>
-      </div>
-    </div>
-  </header>
-
   <main class="wrap" id="top">
 
     <!-- HERO -->
@@ -79,6 +61,11 @@
                 <path d="M12 7v5l3 2"/>
               </svg>
               <span id="live-time">--:--:--</span>
+            </span>
+
+            <span class="status-pill" title="Декоративный индикатор">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span>online</span>
             </span>
           </div>
 
@@ -250,6 +237,7 @@
             <div class="term-status-left">
               <span class="term-status-tag">pwsh • noctty</span>
               <div class="term-quick" aria-label="Быстрые команды">
+                <button type="button" class="term-chip" data-cmd="fastfetch">fastfetch</button>
                 <button type="button" class="term-chip" data-cmd="help">help</button>
                 <button type="button" class="term-chip" data-cmd="whoami">whoami</button>
                 <button type="button" class="term-chip" data-cmd="clear">clear</button>

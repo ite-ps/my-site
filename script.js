@@ -52,8 +52,8 @@
     termBoot.classList.add('is-ready');
     bootCmdEl.classList.add('is-typing');
 
-    const startDelay = 120;
-    const typeStep = 45;
+    const startDelay = 120120;
+    const typeStep = 4545;
 
     for (let i = 1; i <= command.length; i += 1) {
       scheduleBoot(() => {
@@ -61,19 +61,19 @@
       }, startDelay + i * typeStep);
     }
 
-    const afterTyping = startDelay + command.length * typeStep + 110;
+    const afterTyping = startDelay + command.length * typeStep + 110110;
     scheduleBoot(() => {
       bootCmdEl.classList.remove('is-typing');
     }, afterTyping);
 
-    const lineStep = 65;
+    const lineStep = 6565;
     bootLines.forEach((line, index) => {
       scheduleBoot(() => {
         line.classList.add('is-shown');
-      }, afterTyping + 70 + index * lineStep);
+      }, afterTyping + 7070 + index * lineStep);
     });
 
-    const stackRevealDelay = afterTyping + 70 + (bootLines.length - 1) * lineStep + 220;
+    const stackRevealDelay = afterTyping + 7070 + (bootLines.length - 1) * lineStep + 220220;
     scheduleBoot(() => {
       bootDone = true;
       showItem(stackCard);
@@ -87,7 +87,6 @@
           if (!entry.isIntersecting) return;
 
           if (deferStack && entry.target === stackCard) {
-            // Если пользователь перешёл сразу к #stack мимо терминала, не прячем плитку
             const termRect = terminalCard.getBoundingClientRect();
             if (termRect.bottom < 0) {
               finishBootImmediately();
@@ -226,6 +225,27 @@
     const commandHistory = [];
     let historyIndex = -1;
 
+    let cmdTimers = [];
+    let activeCmdState = null;
+
+    const finishActiveCmdAnimation = () => {
+      while (cmdTimers.length) {
+        clearTimeout(cmdTimers.pop());
+      }
+      if (!activeCmdState) return;
+      const { cmdSpan, fullText, animItems } = activeCmdState;
+      cmdSpan.textContent = fullText;
+      cmdSpan.classList.remove('is-typing');
+      animItems.forEach((item) => item.classList.add('is-shown'));
+      activeCmdState = null;
+    };
+
+    const scheduleCmd = (fn, delay) => {
+      const id = setTimeout(fn, delay);
+      cmdTimers.push(id);
+      return id;
+    };
+
     const createEl = (tag, className, text) => {
       const el = document.createElement(tag);
       if (className) el.className = className;
@@ -239,8 +259,9 @@
       const sep = createEl('span', 'prompt-sep', '›');
       sep.setAttribute('aria-hidden', 'true');
       prompt.appendChild(sep);
-      prompt.appendChild(createEl('span', 'cmd', cmdText));
-      return prompt;
+      const cmdSpan = createEl('span', 'cmd', cmdText);
+      prompt.appendChild(cmdSpan);
+      return { prompt, cmdSpan };
     };
 
     const createFastfetchRows = () => {
@@ -257,13 +278,15 @@
       ];
 
       const rows = createEl('div', 'term-rows');
+      const items = [];
       specs.forEach(([key, value, tone]) => {
         const line = createEl('div', 'term-line');
         line.appendChild(createEl('span', 'term-k', key));
         line.appendChild(createEl('span', tone ? `term-v ${tone}` : 'term-v', value));
         rows.appendChild(line);
+        items.push(line);
       });
-      return rows;
+      return { node: rows, items };
     };
 
     const createHelpNode = () => {
@@ -281,11 +304,15 @@
       ];
 
       const grid = createEl('div', 'term-help-grid');
+      const items = [];
       list.forEach(([cmd, desc]) => {
-        grid.appendChild(createEl('span', 'term-help-cmd', cmd));
-        grid.appendChild(createEl('span', 'term-help-desc', desc));
+        const row = createEl('div', 'term-help-row');
+        row.appendChild(createEl('span', 'term-help-cmd', cmd));
+        row.appendChild(createEl('span', 'term-help-desc', desc));
+        grid.appendChild(row);
+        items.push(row);
       });
-      return grid;
+      return { node: grid, items };
     };
 
     const createSocialsNode = () => {
@@ -318,17 +345,61 @@
       rows.appendChild(tgLine);
       rows.appendChild(ghLine);
       rows.appendChild(dcLine);
-      return rows;
+      return { node: rows, items: [tgLine, ghLine, dcLine] };
     };
 
-    const appendBlock = (cmdText, contentNode, compactPrompt = true) => {
+    const scrollHistoryToBottom = () => {
+      termHistory.scrollTop = termHistory.scrollHeight;
+    };
+
+    const appendBlock = (cmdText, contentNode, { compactPrompt = true, animItems = [], animate = false } = {}) => {
       const block = createEl('div', 'term-block');
-      block.appendChild(createPrompt(cmdText, compactPrompt));
+      const { prompt, cmdSpan } = createPrompt(animate && introEnabled ? '' : cmdText, compactPrompt);
+      block.appendChild(prompt);
+
+      const itemsToAnimate = animItems.length ? animItems : contentNode ? [contentNode] : [];
+      if (animate && introEnabled && itemsToAnimate.length) {
+        itemsToAnimate.forEach((item) => item.classList.add('term-anim-item'));
+      }
+
       if (contentNode) {
         block.appendChild(contentNode);
       }
       termHistory.appendChild(block);
-      termHistory.scrollTop = termHistory.scrollHeight;
+      scrollHistoryToBottom();
+
+      if (!animate || !introEnabled) {
+        return;
+      }
+
+      activeCmdState = { cmdSpan, fullText: cmdText, animItems: itemsToAnimate };
+      cmdSpan.classList.add('is-typing');
+
+      const typeStep = 42;
+      for (let i = 1; i <= cmdText.length; i += 1) {
+        scheduleCmd(() => {
+          cmdSpan.textContent = cmdText.slice(0, i);
+          scrollHistoryToBottom();
+        }, i * typeStep);
+      }
+
+      const afterTyping = cmdText.length * typeStep + 90;
+      scheduleCmd(() => {
+        cmdSpan.classList.remove('is-typing');
+      }, afterTyping);
+
+      const lineStep = 60;
+      itemsToAnimate.forEach((item, index) => {
+        scheduleCmd(() => {
+          item.classList.add('is-shown');
+          scrollHistoryToBottom();
+        }, afterTyping + 60 + index * lineStep);
+      });
+
+      const doneAt = afterTyping + 60 + Math.max(0, itemsToAnimate.length - 1) * lineStep + 40;
+      scheduleCmd(() => {
+        activeCmdState = null;
+      }, doneAt);
     };
 
     const commandsList = [
@@ -345,11 +416,12 @@
       'clear',
     ];
 
-    const runCommand = async (rawInput) => {
+    const runCommand = async (rawInput, { animate = false } = {}) => {
       const trimmed = rawInput.trim();
       if (!trimmed) return;
 
       finishBootImmediately();
+      finishActiveCmdAnimation();
 
       if (commandHistory[commandHistory.length - 1] !== trimmed) {
         commandHistory.push(trimmed);
@@ -366,12 +438,14 @@
       }
 
       if (cmd === 'help' || cmd === '?') {
-        appendBlock(trimmed, createHelpNode());
+        const { node, items } = createHelpNode();
+        appendBlock(trimmed, node, { animItems: items, animate });
         return;
       }
 
       if (cmd === 'fastfetch' || cmd === 'neofetch' || cmd === 'specs') {
-        appendBlock(trimmed, createFastfetchRows(), false);
+        const { node, items } = createFastfetchRows();
+        appendBlock(trimmed, node, { compactPrompt: false, animItems: items, animate });
         return;
       }
 
@@ -381,7 +455,7 @@
           'term-out',
           'Ite — @Lte_i (Telegram) • _ite_ps (Discord) • lopaten1802-dotcom (GitHub)'
         );
-        appendBlock(trimmed, out);
+        appendBlock(trimmed, out, { animItems: [out], animate });
         return;
       }
 
@@ -391,12 +465,13 @@
           'term-out',
           'Tools: Noctty, Zed, Obsidian\nOS & DE: Linux Fedora (GNOME), Windows 10 Pro'
         );
-        appendBlock(trimmed, out);
+        appendBlock(trimmed, out, { animItems: [out], animate });
         return;
       }
 
       if (cmd === 'socials' || cmd === 'links') {
-        appendBlock(trimmed, createSocialsNode());
+        const { node, items } = createSocialsNode();
+        appendBlock(trimmed, node, { animItems: items, animate });
         return;
       }
 
@@ -406,12 +481,14 @@
         const msg = ok
           ? 'Discord (_ite_ps) скопирован в буфер обмена.'
           : 'Discord: _ite_ps';
-        appendBlock(trimmed, createEl('div', 'term-ok', msg));
+        const out = createEl('div', 'term-ok', msg);
+        appendBlock(trimmed, out, { animItems: [out], animate });
         return;
       }
 
       if (cmd === 'ls' || cmd === 'dir') {
-        appendBlock(trimmed, createEl('div', 'term-out frost', 'about.txt  specs.json  stack.md  links.url'));
+        const out = createEl('div', 'term-out frost', 'about.txt  specs.json  stack.md  links.url');
+        appendBlock(trimmed, out, { animItems: [out], animate });
         return;
       }
 
@@ -420,27 +497,33 @@
           dateStyle: 'long',
           timeStyle: 'medium',
         });
-        appendBlock(trimmed, createEl('div', 'term-out', nowStr));
+        const out = createEl('div', 'term-out', nowStr);
+        appendBlock(trimmed, out, { animItems: [out], animate });
         return;
       }
 
       if (cmd === 'uname') {
-        appendBlock(
-          trimmed,
-          createEl('div', 'term-out', 'Windows_NT PAVILION-15 10.0 x86_64 | Fedora Linux (GNOME)')
+        const out = createEl(
+          'div',
+          'term-out',
+          'Windows_NT PAVILION-15 10.0 x86_64 | Fedora Linux (GNOME)'
         );
+        appendBlock(trimmed, out, { animItems: [out], animate });
         return;
       }
 
       if (cmd === 'echo') {
-        appendBlock(trimmed, createEl('div', 'term-out', arg || ''));
+        const out = createEl('div', 'term-out', arg || '');
+        appendBlock(trimmed, out, { animItems: [out], animate });
         return;
       }
 
-      appendBlock(
-        trimmed,
-        createEl('div', 'term-err', `Команда «${cmd}» не найдена. Введите help для списка команд.`)
+      const err = createEl(
+        'div',
+        'term-err',
+        `Команда «${cmd}» не найдена. Введите help для списка команд.`
       );
+      appendBlock(trimmed, err, { animItems: [err], animate });
     };
 
     termForm.addEventListener('submit', (e) => {
@@ -481,7 +564,7 @@
     document.querySelectorAll('.term-chip[data-cmd]').forEach((chip) => {
       chip.addEventListener('click', () => {
         const cmd = chip.dataset.cmd || '';
-        runCommand(cmd);
+        runCommand(cmd, { animate: true });
         termInput.focus({ preventScroll: true });
       });
     });
