@@ -151,24 +151,29 @@
     const rand = (min, max) => min + Math.random() * (max - min);
     const vw = window.innerWidth || 1280;
     const vh = window.innerHeight || 800;
+    const isPhone = window.matchMedia('(max-width: 640px)').matches;
+    if (isPhone) codeBg.classList.add('bg-mobile');
     const edgeSpot = () => {
       // Keep the effects near the edges so text stays readable.
       const side = Math.random() < 0.5 ? 'left' : 'right';
       const x = side === 'left' ? rand(-60, vw * 0.24) : rand(vw * 0.76, vw - 40);
       return { x, y: rand(-40, vh - 40) };
     };
+    const spot = () => (isPhone
+      ? { x: rand(-50, vw - 50), y: rand(-40, vh - 40) }
+      : edgeSpot());
 
     if (variant === 'caustics') {
-      const count = Math.min(12, Math.max(6, Math.round((vw * vh) / 160000)));
+      const count = isPhone ? 5 : Math.min(12, Math.max(6, Math.round((vw * vh) / 160000)));
       for (let i = 0; i < count; i += 1) {
         const patch = document.createElement('div');
         patch.className = 'caustic';
-        const s = Math.round(rand(260, 620));
-        const spot = edgeSpot();
-        patch.style.setProperty('--x', `${spot.x.toFixed(0)}px`);
-        patch.style.setProperty('--y', `${spot.y.toFixed(0)}px`);
+        const s = Math.round(isPhone ? rand(220, 400) : rand(260, 620));
+        const position = spot();
+        patch.style.setProperty('--x', `${position.x.toFixed(0)}px`);
+        patch.style.setProperty('--y', `${position.y.toFixed(0)}px`);
         patch.style.setProperty('--s', `${s}px`);
-        patch.style.setProperty('--o', rand(0.14, 0.3).toFixed(2));
+        patch.style.setProperty('--o', (isPhone ? rand(0.3, 0.44) : rand(0.14, 0.3)).toFixed(2));
         patch.style.setProperty('--dx', `${rand(-80, 80).toFixed(0)}px`);
         patch.style.setProperty('--dy', `${rand(-60, 60).toFixed(0)}px`);
         patch.style.setProperty('--rot', `${rand(-14, 14).toFixed(0)}deg`);
@@ -185,7 +190,7 @@
         'RT', 'UI', 'db', 'apk', 'kotlin', 'compose', 'flow', 'room', 'map',
         'ssh', 'git', 'dnf', 'adb', 'src', 'env', 'dev', 'log', 'app',
       ];
-      const rows = 80;
+      const rows = isPhone ? 46 : 80;
       const makeRainText = () => {
         const pre = document.createElement('pre');
         for (let r = 0; r < rows; r += 1) {
@@ -197,27 +202,40 @@
         return pre;
       };
 
-      const gutter = Math.max(0, (vw - 1120) / 2);
-      const perSide = Math.min(5, Math.max(1, Math.floor(gutter / 58)));
       const columns = [];
 
-      for (let side = 0; side < 2; side += 1) {
-        for (let i = 0; i < perSide; i += 1) {
-          const width = Math.round(rand(44, 66));
-          const x = side === 0
-            ? rand(6, Math.max(8, gutter - width - 8))
-            : rand(vw - gutter + 8, vw - width - 6);
-          columns.push({ x, width, i, side });
+      if (isPhone) {
+        // Strong columns at the edges, one faint column behind the tiles.
+        const xs = [
+          { x: rand(4, 18), alpha: [0.3, 0.42] },
+          { x: vw * 0.42, alpha: [0.14, 0.2] },
+          { x: vw - rand(46, 58), alpha: [0.3, 0.42] },
+        ];
+        xs.forEach((entry) => {
+          columns.push({ x: entry.x, width: Math.round(rand(34, 46)), alpha: entry.alpha });
+        });
+      } else {
+        const gutter = Math.max(0, (vw - 1120) / 2);
+        const perSide = Math.min(5, Math.max(1, Math.floor(gutter / 58)));
+
+        for (let side = 0; side < 2; side += 1) {
+          for (let i = 0; i < perSide; i += 1) {
+            const width = Math.round(rand(44, 66));
+            const x = side === 0
+              ? rand(6, Math.max(8, gutter - width - 8))
+              : rand(vw - gutter + 8, vw - width - 6);
+            columns.push({ x, width });
+          }
         }
       }
 
-      columns.forEach((col, index) => {
+      columns.forEach((col) => {
         const rain = document.createElement('div');
         rain.className = 'code-rain';
-        rain.style.left = `${col.x.toFixed(0)}px`;
+        rain.style.left = `${Math.max(0, col.x).toFixed(0)}px`;
         rain.style.setProperty('--w', `${col.width}px`);
-        rain.style.setProperty('--fs', `${rand(9.5, 12).toFixed(1)}px`);
-        rain.style.setProperty('--o', rand(0.22, 0.42).toFixed(2));
+        rain.style.setProperty('--fs', `${(isPhone ? rand(9, 10.5) : rand(9.5, 12)).toFixed(1)}px`);
+        rain.style.setProperty('--o', (col.alpha ? rand(col.alpha[0], col.alpha[1]) : rand(0.22, 0.42)).toFixed(2));
         rain.style.setProperty('--dur', `${rand(18, 40).toFixed(0)}s`);
         rain.style.setProperty('--sway', `${rand(7, 15).toFixed(1)}s`);
         rain.style.setProperty('--delay', `${(-rand(0, 20)).toFixed(1)}s`);
