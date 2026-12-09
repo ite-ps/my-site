@@ -138,84 +138,135 @@
     finishBootImmediately();
   }
 
-  // Background: running code lines at the edges
+  // Background: water effects. Pick with ?bg=caustics | bubbles | plankton
   const codeBg = document.getElementById('code-bg');
   if (codeBg) {
-    const snippets = [
-      'fun main() { println("hello, ite") }',
-      'val stack = listOf("kotlin", "compose", "room")',
-      '@Composable fun Profile() { Column { Text("Ite") } }',
-      'const reveal = (el) => el.classList.add("is-in")',
-      'document.querySelector(".terminal")?.focus()',
-      'git commit -m "ship the interface"',
-      'sudo dnf upgrade --refresh -y',
-      'nano ~/.config/noctty/config.toml',
-      'systemctl --user restart noctty',
-      'adb install -r habitsleep.apk',
-      'SELECT * FROM habits WHERE done = 1;',
-      'curl -sS https://ite.ayugram.dev | head -n 20',
-      'while (visible) { requestAnimationFrame(render) }',
-      'ssh ite@pavilion "uptime && neofetch"',
-    ];
+    const params = new URLSearchParams(window.location.search);
+    const variant = ['caustics', 'bubbles', 'plankton'].includes(params.get('bg'))
+      ? params.get('bg')
+      : 'caustics';
 
-    const keywords = new Set([
-      'fun', 'val', 'var', 'const', 'let', 'return', 'if', 'else', 'class',
-      'object', 'import', 'from', 'new', 'async', 'await', 'do', 'while',
-      'for', 'in', 'SELECT', 'FROM', 'WHERE', 'fun',
-    ]);
+    codeBg.classList.add(`bg-${variant}`);
 
-    const makeRun = (offset) => {
-      const run = document.createElement('span');
-      run.className = 'code-run';
-
-      const perRun = 10;
-      for (let index = 0; index < perRun; index += 1) {
-        const text = snippets[(index + offset) % snippets.length];
-        const piece = document.createElement('span');
-
-        text.split(/(\s+)/).forEach((part) => {
-          if (!part) return;
-          if (/^\s+$/.test(part)) {
-            piece.appendChild(document.createTextNode(part));
-            return;
-          }
-
-          const token = document.createElement('span');
-          let cls = '';
-          if (part.includes('"') || part.includes("'")) cls = 'tok-s';
-          else if (/^\d+$/.test(part)) cls = 'tok-n';
-          else if (keywords.has(part)) cls = 'tok-k';
-          else if (part.startsWith('//') || part.startsWith('#')) cls = 'tok-c';
-          if (cls) token.className = cls;
-          token.textContent = part;
-          piece.appendChild(token);
-        });
-
-        run.appendChild(piece);
-      }
-
-      return run;
+    const rand = (min, max) => min + Math.random() * (max - min);
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 800;
+    const edgeSpot = () => {
+      // Keep the effects near the edges so text stays readable.
+      const side = Math.random() < 0.5 ? 'left' : 'right';
+      const x = side === 'left' ? rand(-60, vw * 0.24) : rand(vw * 0.76, vw - 40);
+      return { x, y: rand(-40, vh - 40) };
     };
 
-    const lineCount = Math.min(28, Math.max(12, Math.round((window.innerHeight || 900) / 56)));
+    if (variant === 'caustics') {
+      const count = Math.min(12, Math.max(6, Math.round((vw * vh) / 160000)));
+      for (let i = 0; i < count; i += 1) {
+        const patch = document.createElement('div');
+        patch.className = 'caustic';
+        const s = Math.round(rand(260, 620));
+        const spot = edgeSpot();
+        patch.style.setProperty('--x', `${spot.x.toFixed(0)}px`);
+        patch.style.setProperty('--y', `${spot.y.toFixed(0)}px`);
+        patch.style.setProperty('--s', `${s}px`);
+        patch.style.setProperty('--o', rand(0.14, 0.3).toFixed(2));
+        patch.style.setProperty('--dx', `${rand(-80, 80).toFixed(0)}px`);
+        patch.style.setProperty('--dy', `${rand(-60, 60).toFixed(0)}px`);
+        patch.style.setProperty('--rot', `${rand(-14, 14).toFixed(0)}deg`);
+        patch.style.setProperty('--rrot', `${rand(-10, 10).toFixed(0)}deg`);
+        patch.style.setProperty('--dur', `${rand(20, 36).toFixed(0)}s`);
+        patch.style.setProperty('--delay', `${rand(-30, 0).toFixed(0)}s`);
+        codeBg.appendChild(patch);
+      }
 
-    for (let i = 0; i < lineCount; i += 1) {
-      const line = document.createElement('div');
-      line.className = 'code-line';
-      line.style.top = `${4 + i * (90 / Math.max(1, lineCount - 1))}%`;
-      line.style.setProperty('--o', (0.11 + (i % 4) * 0.03).toFixed(3));
-      line.style.setProperty('--dur', `${80 + (i * 37) % 90}s`);
-      line.style.setProperty('--dir', i % 2 ? 'reverse' : 'normal');
-      line.style.setProperty('--pulse', `${11 + (i * 5) % 10}s`);
-      line.style.setProperty('--delay', `${(i * 1.3).toFixed(1)}s`);
-      line.style.fontSize = `${10 + (i % 3)}px`;
+      // Vertical code rain along the left and right edges.
+      const glyphs = [
+        'fun', 'val', 'const', '{', '}', '=>', '01', '0x1F', 'let', 'if',
+        '()', '[]', '&&', '||', '::', '->', '//', '#', '$', '%', '~',
+        'RT', 'UI', 'db', 'apk', 'kotlin', 'compose', 'flow', 'room', 'map',
+        'ssh', 'git', 'dnf', 'adb', 'src', 'env', 'dev', 'log', 'app',
+      ];
+      const rows = 80;
+      const makeRainText = () => {
+        const pre = document.createElement('pre');
+        for (let r = 0; r < rows; r += 1) {
+          const line = document.createElement('span');
+          line.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+          if (Math.random() < 0.18) line.style.color = 'rgba(216, 237, 244, .9)';
+          pre.appendChild(line);
+        }
+        return pre;
+      };
 
-      const track = document.createElement('div');
-      track.className = 'code-track';
-      track.appendChild(makeRun(i));
-      track.appendChild(makeRun(i));
-      line.appendChild(track);
-      codeBg.appendChild(line);
+      const gutter = Math.max(0, (vw - 1120) / 2);
+      const perSide = Math.min(5, Math.max(1, Math.floor(gutter / 58)));
+      const columns = [];
+
+      for (let side = 0; side < 2; side += 1) {
+        for (let i = 0; i < perSide; i += 1) {
+          const width = Math.round(rand(44, 66));
+          const x = side === 0
+            ? rand(6, Math.max(8, gutter - width - 8))
+            : rand(vw - gutter + 8, vw - width - 6);
+          columns.push({ x, width, i, side });
+        }
+      }
+
+      columns.forEach((col, index) => {
+        const rain = document.createElement('div');
+        rain.className = 'code-rain';
+        rain.style.left = `${col.x.toFixed(0)}px`;
+        rain.style.setProperty('--w', `${col.width}px`);
+        rain.style.setProperty('--fs', `${rand(9.5, 12).toFixed(1)}px`);
+        rain.style.setProperty('--o', rand(0.22, 0.42).toFixed(2));
+        rain.style.setProperty('--dur', `${rand(18, 40).toFixed(0)}s`);
+        rain.style.setProperty('--sway', `${rand(7, 15).toFixed(1)}s`);
+        rain.style.setProperty('--delay', `${(-rand(0, 20)).toFixed(1)}s`);
+
+        const track = document.createElement('div');
+        track.className = 'code-rain-track';
+        track.appendChild(makeRainText());
+        track.appendChild(makeRainText());
+
+        rain.appendChild(track);
+        codeBg.appendChild(rain);
+      });
+    }
+
+    if (variant === 'bubbles') {
+      const count = Math.min(40, Math.max(18, Math.round(vw / 42)));
+      for (let i = 0; i < count; i += 1) {
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        const s = Math.round(rand(12, 76));
+        bubble.style.setProperty('--x', `${rand(0, vw - s).toFixed(0)}px`);
+        bubble.style.setProperty('--s', `${s}px`);
+        bubble.style.setProperty('--o', rand(0.24, 0.55).toFixed(2));
+        bubble.style.setProperty('--dur', `${rand(13, 30).toFixed(0)}s`);
+        bubble.style.setProperty('--sway', `${rand(4, 9).toFixed(1)}s`);
+        bubble.style.setProperty('--delay', `${rand(-30, 0).toFixed(0)}s`);
+        const core = document.createElement('span');
+        bubble.appendChild(core);
+        codeBg.appendChild(bubble);
+      }
+    }
+
+    if (variant === 'plankton') {
+      const count = Math.min(160, Math.max(70, Math.round((vw * vh) / 9000)));
+      for (let i = 0; i < count; i += 1) {
+        const dot = document.createElement('div');
+        dot.className = 'plankton';
+        const spot = edgeSpot();
+        dot.style.setProperty('--x', `${spot.x.toFixed(0)}px`);
+        dot.style.setProperty('--y', `${spot.y.toFixed(0)}px`);
+        dot.style.setProperty('--s', `${rand(2, 4.6).toFixed(1)}px`);
+        dot.style.setProperty('--o', rand(0.3, 0.7).toFixed(2));
+        dot.style.setProperty('--dx', `${rand(-40, 40).toFixed(0)}px`);
+        dot.style.setProperty('--dy', `${rand(-40, 40).toFixed(0)}px`);
+        dot.style.setProperty('--dur', `${rand(10, 26).toFixed(0)}s`);
+        dot.style.setProperty('--tw', `${rand(3, 8).toFixed(1)}s`);
+        dot.style.setProperty('--delay', `${rand(-26, 0).toFixed(0)}s`);
+        codeBg.appendChild(dot);
+      }
     }
   }
 

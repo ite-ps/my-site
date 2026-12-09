@@ -151,97 +151,159 @@ img {
   border: 0;
 }
 
-/* ---------- code background ---------- */
+/* ---------- water background ---------- */
 .code-bg {
-  --gutter: min(320px, max(0px, calc((100vw - 1120px) / 2)));
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  -webkit-mask-image: radial-gradient(115% 95% at 50% 42%, transparent 0 34%, rgba(0, 0, 0, .5) 58%, #000 84%);
+  mask-image: radial-gradient(115% 95% at 50% 42%, transparent 0 34%, rgba(0, 0, 0, .5) 58%, #000 84%);
 }
 
 @media (max-width: 1240px) {
   .code-bg { display: none; }
 }
 
-.code-line {
+/* --- caustics: soft light patches drifting like reflections on water --- */
+.caustic {
   position: absolute;
-  left: 0;
-  right: 0;
-  height: 18px;
-  overflow: hidden;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 18px;
-  letter-spacing: .045em;
-  white-space: nowrap;
-  color: var(--ice);
-  opacity: var(--o, .1);
-  animation: code-pulse var(--pulse, 14s) ease-in-out infinite;
+  left: var(--x, 0px);
+  top: var(--y, 0px);
+  width: var(--s, 420px);
+  height: calc(var(--s, 420px) * .72);
+  border-radius: 50%;
+  filter: blur(4px);
+  background:
+    radial-gradient(closest-side, rgba(191, 224, 236, var(--o, .22)), rgba(111, 191, 216, calc(var(--o, .22) * .45)) 55%, transparent 78%);
+  animation: caustic-drift var(--dur, 26s) ease-in-out infinite alternate;
   animation-delay: var(--delay, 0s);
-  -webkit-mask-image: linear-gradient(90deg,
-    transparent 0,
-    #000 14px,
-    #000 calc(var(--gutter) - 40px),
-    transparent var(--gutter),
-    transparent calc(100% - var(--gutter)),
-    #000 calc(100% - var(--gutter) + 40px),
-    #000 calc(100% - 14px),
-    transparent 100%);
-  mask-image: linear-gradient(90deg,
-    transparent 0,
-    #000 14px,
-    #000 calc(var(--gutter) - 40px),
-    transparent var(--gutter),
-    transparent calc(100% - var(--gutter)),
-    #000 calc(100% - var(--gutter) + 40px),
-    #000 calc(100% - 14px),
-    transparent 100%);
+  transform-origin: center;
 }
 
-.code-track {
-  display: flex;
-  width: max-content;
-  animation: code-drift var(--dur, 120s) linear infinite;
-  animation-direction: var(--dir, normal);
-}
-
-.code-run {
-  display: flex;
-  gap: 40px;
-  padding-right: 40px;
-}
-
-.code-line .tok-k { color: #bfe0ec; }
-.code-line .tok-s { color: #e6f4f9; }
-.code-line .tok-n { color: #5fa8a8; }
-.code-line .tok-c { color: #6f8a94; }
-
-.code-scan {
+/* --- code rain columns drifting along the edges --- */
+.code-rain {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: -180px;
-  height: 180px;
-  background: linear-gradient(180deg, transparent, rgba(111, 191, 216, .05) 40%, rgba(230, 244, 249, .11) 50%, rgba(111, 191, 216, .05) 60%, transparent);
-  animation: code-scan 13s linear infinite;
+  top: 0;
+  bottom: 0;
+  width: var(--w, 64px);
+  overflow: hidden;
+  opacity: var(--o, .34);
+  filter: blur(.8px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent 100%);
+  animation: rain-sway var(--sway, 9s) ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
 }
 
-@keyframes code-drift {
+.code-rain-track {
+  display: flex;
+  flex-direction: column;
+  animation: rain-fall var(--dur, 26s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform;
+}
+
+.code-rain pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs, 11px);
+  line-height: 1.35;
+  letter-spacing: .04em;
+  white-space: pre;
+  color: rgba(191, 224, 236, .72);
+  text-shadow: 0 0 10px rgba(191, 224, 236, .22);
+}
+
+.code-rain pre span {
+  display: block;
+}
+
+@keyframes rain-fall {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes rain-sway {
+  from { transform: translate3d(-4px, 0, 0); }
+  to { transform: translate3d(4px, 0, 0); }
+}
+
+@keyframes caustic-drift {
+  from { transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg)) scale(1); }
+  to { transform: translate3d(var(--dx, 40px), var(--dy, 24px), 0) rotate(calc(var(--rot, 0deg) + var(--rrot, 8deg))) scale(1.12); }
+}
+
+/* --- bubbles: slow transparent circles rising from the bottom --- */
+.bg-bubbles {
+  -webkit-mask-image: radial-gradient(125% 100% at 50% 38%, transparent 0 20%, rgba(0, 0, 0, .5) 48%, #000 80%);
+  mask-image: radial-gradient(125% 100% at 50% 38%, transparent 0 20%, rgba(0, 0, 0, .5) 48%, #000 80%);
+}
+
+.bubble {
+  position: absolute;
+  left: var(--x, 0px);
+  bottom: -140px;
+  width: var(--s, 24px);
+  height: var(--s, 24px);
+  animation: bubble-rise var(--dur, 26s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  opacity: var(--o, .4);
+}
+
+.bubble span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1px solid rgba(191, 224, 236, .4);
+  background:
+    radial-gradient(circle at 32% 28%, rgba(230, 244, 249, .5), rgba(191, 224, 236, .08) 42%, transparent 72%);
+  animation: bubble-sway var(--sway, 6s) ease-in-out infinite alternate;
+  animation-delay: var(--delay, 0s);
+}
+
+@keyframes bubble-rise {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, calc(-100vh - 260px), 0); }
 }
 
-@keyframes code-pulse {
-  0%, 84%, 100% { opacity: var(--o, .1); }
-  86% { opacity: calc(var(--o, .1) * 3.2); }
-  90% { opacity: calc(var(--o, .1) * 1.7); }
-  94% { opacity: var(--o, .1); }
+@keyframes bubble-sway {
+  from { transform: translate3d(-10px, 0, 0) scale(.96); }
+  to { transform: translate3d(12px, 0, 0) scale(1.04); }
 }
 
-@keyframes code-scan {
-  to { transform: translate3d(0, calc(100vh + 360px), 0); }
+/* --- plankton: tiny glowing specks suspended in water --- */
+.bg-plankton {
+  -webkit-mask-image: radial-gradient(110% 95% at 50% 42%, transparent 0 30%, rgba(0, 0, 0, .5) 55%, #000 82%);
+  mask-image: radial-gradient(110% 95% at 50% 42%, transparent 0 30%, rgba(0, 0, 0, .5) 55%, #000 82%);
+}
+
+.plankton {
+  position: absolute;
+  left: var(--x, 0px);
+  top: var(--y, 0px);
+  width: var(--s, 2px);
+  height: var(--s, 2px);
+  border-radius: 50%;
+  background: var(--ice);
+  box-shadow: 0 0 8px rgba(191, 224, 236, .55);
+  opacity: var(--o, .4);
+  animation:
+    plankton-drift var(--dur, 18s) ease-in-out infinite alternate,
+    plankton-twinkle var(--tw, 5s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s), calc(var(--delay, 0s) + 1.2s);
+}
+
+@keyframes plankton-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--dx, 24px), var(--dy, -18px), 0); }
+}
+
+@keyframes plankton-twinkle {
+  0%, 100% { opacity: var(--o, .4); }
+  50% { opacity: calc(var(--o, .4) * .3); }
 }
 
 /* ---------- layout shell ---------- */
@@ -1365,9 +1427,12 @@ h1 {
     animation-iteration-count: 1 !important;
     transition-duration: .001ms !important;
   }
-  .code-line,
-  .code-track,
-  .code-scan {
+  .caustic,
+  .code-rain,
+  .code-rain-track,
+  .bubble,
+  .bubble span,
+  .plankton {
     animation: none !important;
   }
   .js .reveal,
