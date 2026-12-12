@@ -427,13 +427,14 @@
     const createFastfetchRows = () => {
       const specs = [
         ['Model', 'HP Pavilion Gaming 15-ec0xxx', 'frost'],
-        ['OS', 'Windows 10 Pro x64', 'cyan'],
+        ['OS', 'CachyOS x86_64', 'cyan'],
+        ['WM', 'Hyprland', ''],
         ['CPU', 'AMD Ryzen 7 3750H (8) @ 2.30 GHz', ''],
         ['GPU', 'NVIDIA GeForce GTX 1650', 'ice'],
         ['RAM', '20 GB DDR4 (2667 MHz)', 'arctic'],
         ['Displays', '1920x1080 • 3840x2160 @ 60Hz', ''],
         ['Storage', 'NVMe 256 GB + SSD 480 GB', ''],
-        ['Terminal', 'Noctty', ''],
+        ['Terminal', 'Ghostty', ''],
         ['Editor', 'Zed', ''],
       ];
 
@@ -623,7 +624,7 @@
         const out = createEl(
           'div',
           'term-out',
-          'Tools: Noctty, Zed, Obsidian\nOS & DE: Linux Fedora (GNOME), Windows 10 Pro'
+          'Tools: Ghostty, Zed, Obsidian\nOS & DE: CachyOS (Hyprland)'
         );
         appendBlock(trimmed, out, { animItems: [out], animate });
         return;
@@ -666,7 +667,7 @@
         const out = createEl(
           'div',
           'term-out',
-          'Windows_NT PAVILION-15 10.0 x86_64 | Fedora Linux (GNOME)'
+          'Linux PAVILION-15 x86_64 | CachyOS (Hyprland)'
         );
         appendBlock(trimmed, out, { animItems: [out], animate });
         return;

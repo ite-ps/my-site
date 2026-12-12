@@ -665,7 +665,7 @@ h1 {
   padding: 12px 0 76px;
 }
 
-/* ---------- laptop specs terminal card (Windows / Noctty style) ---------- */
+/* ---------- laptop specs terminal card (CachyOS / Ghostty style) ---------- */
 .terminal {
   display: flex;
   flex-direction: column;
