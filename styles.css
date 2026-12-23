@@ -1427,20 +1427,6 @@ h1 {
   transform: none;
 }
 
-.egg-hint {
-  position: absolute;
-  left: 50%;
-  bottom: 26px;
-  transform: translateX(-50%);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: rgba(191, 224, 236, .3);
-  white-space: nowrap;
-  pointer-events: none;
-}
-
 .shatter-layer {
   position: fixed;
   inset: 0;
