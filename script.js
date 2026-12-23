@@ -428,7 +428,8 @@
       const specs = [
         ['Model', 'HP Pavilion Gaming 15-ec0xxx', 'frost'],
         ['OS', 'CachyOS x86_64', 'cyan'],
-        ['WM', 'Hyprland', ''],
+        ['WM', 'niri', ''],
+        ['Shell', 'Noctalia', ''],
         ['CPU', 'AMD Ryzen 7 3750H (8) @ 2.30 GHz', ''],
         ['GPU', 'NVIDIA GeForce GTX 1650', 'ice'],
         ['RAM', '20 GB DDR4 (2667 MHz)', 'arctic'],
@@ -624,7 +625,7 @@
         const out = createEl(
           'div',
           'term-out',
-          'Tools: Ghostty, Zed, Obsidian\nOS & DE: CachyOS (Hyprland)'
+          'Tools: Ghostty, Zed, Obsidian\nOS & DE: CachyOS (niri + Noctalia)'
         );
         appendBlock(trimmed, out, { animItems: [out], animate });
         return;
@@ -667,7 +668,7 @@
         const out = createEl(
           'div',
           'term-out',
-          'Linux PAVILION-15 x86_64 | CachyOS (Hyprland)'
+          'Linux PAVILION-15 x86_64 | CachyOS (niri + Noctalia)'
         );
         appendBlock(trimmed, out, { animItems: [out], animate });
         return;
