@@ -892,10 +892,185 @@
     }
   };
 
-  // --- 3D ASCII CachyOS logo (extruded, rotating) ---
+  // --- 3D ASCII logo scene: extruded, rotating, random brand each visit ---
   const logoEl = eggScreen ? eggScreen.querySelector('.ascii-logo') : null;
+  const asciiStage = eggScreen ? eggScreen.querySelector('.ascii-stage') : null;
   const LOGO_CHARS = ' .:-=+*#%@';
-  const logo3d = { built: false, model: null, raf: 0, stopped: true, initialText: null };
+  const EGG_LOGO_KEY = 'egg-logo-last';
+  const cleanArt = (text) => text.replace(/^\n+/, '').replace(/\n+$/, '');
+  const cachyArt = cleanArt(logoEl ? logoEl.textContent : '');
+
+  const EGG_LOGOS = [
+    {
+      id: 'cachyos',
+      name: 'CachyOS',
+      art: cachyArt,
+    },
+    {
+      id: 'antigravity',
+      name: 'Google Antigravity',
+    art: [
+      "                     %@@%%##*+                     ",
+      "                   %@@@@@%%##***                   ",
+      "                  @@@@@@%%%###***+                 ",
+      "                %@@@@@@@%%%###****+                ",
+      "                @@@@@@@%%%%###*****+               ",
+      "               @@@@@@%%%%%#####*****               ",
+      "              @@@@@%%%%%%######******              ",
+      "              @@@@%%%%%########******+             ",
+      "             @@@%%%%%###########******             ",
+      "            #@%%%%%################***+            ",
+      "            %%%%%######################            ",
+      "           #%%%########################*           ",
+      "           #%###########################           ",
+      "          *#############################*          ",
+      "          ##########*+       +*##########          ",
+      "         *########*             *########*         ",
+      "         #######*+                ########         ",
+      "        *######*                   *#######        ",
+      "       +###****                     *######*       ",
+      "       *##****                       *######+      ",
+      "      *##****                         *######      ",
+      "     *******                           *######+    ",
+      "   +******+                             +**####*   ",
+      "  *******                                 *******  ",
+      "+******                                     ******+",
+      "****+                                         +***+",
+    ].join('\n'),
+    },
+    {
+      id: 'google',
+      name: 'Google',
+    art: [
+      "                +++*********+++               ",
+      "            +*********************+           ",
+      "         +***************************+        ",
+      "       +******************************+       ",
+      "      *******************************         ",
+      "    +*************++       ++******           ",
+      "   ************+               +*+            ",
+      "  %#*********+                                ",
+      " %@@@%******                                  ",
+      " @@@@@@%#**                                   ",
+      "%@@@@@@@@%                                    ",
+      "@@@@@@@@@@             *#####################*",
+      "@@@@@@@@@%             *######################",
+      "@@@@@@@@@%             *######################",
+      "@@@@@@@@@@             *#####################*",
+      "%@@@@@@@@@             +************#########*",
+      " @@@@@@%%##                        +######### ",
+      " %@@@%######                       #########* ",
+      "  %%#########*                   *##########  ",
+      "   ############*               *###########+  ",
+      "    *#############**       **#############*   ",
+      "      ###################################     ",
+      "       *###############################*      ",
+      "         *###########################*        ",
+      "            *#####################*           ",
+      "                **###########**               ",
+    ].join('\n'),
+    },
+    {
+      id: 'deepseek',
+      name: 'DeepSeek',
+    art: [
+      "                                                           ",
+      "                           **           **                 ",
+      "            *************####*         *****               ",
+      "        ****#################*         *###***         +***",
+      "     +**#####################**        *######** +*******##",
+      "    **#########################**      **######**#######***",
+      "   **############################**     **##############** ",
+      "  *################################**     **##########**   ",
+      "***##################################**    **#####****+    ",
+      "*************##########################**+ **###**         ",
+      "*****         ***#############******#####***####*+         ",
+      "##***            ***##########***+****##########*          ",
+      "###**               **#########***   **########**          ",
+      "*###*                 **#########*    **######**+          ",
+      "***#*+                 +**########******######*+           ",
+      "***#***                  **########****######**            ",
+      "++**#**+                  **################**             ",
+      "  **##**+                  ***#############**              ",
+      "   **##***          ++       **##########***               ",
+      "    ***##**+       *****      ***########*+                ",
+      "     +***##***     +**##**+     ***#####***                ",
+      "       +**###********#####***+   ***#####*****+            ",
+      "         +***#####*##########*****************             ",
+      "           +*******##########*****+                        ",
+      "               ++*************+                            ",
+      "                                                           ",
+    ].join('\n'),
+    },
+    {
+      id: 'linux',
+      name: 'Linux',
+    art: [
+      "                 +**######**                ",
+      "               +**#########**+              ",
+      "               **###########**+             ",
+      "               *#############**             ",
+      "              +*****##*****###*             ",
+      "              ++*******+***###*             ",
+      "              +*****++++***###*             ",
+      "              ++**       +*###*             ",
+      "              +***+    ++**###*+            ",
+      "             +****++++++++***#**+           ",
+      "            +****+         +*###*+          ",
+      "           +**#*+           **###**+        ",
+      "          +*##**            +**###**+       ",
+      "         *****++             +**###**+      ",
+      "        +**#**                +****#**+     ",
+      "       +*****+                ++***##**     ",
+      "      +*****++                  +***##*+    ",
+      "      +*#**++                  ++****#*+    ",
+      "      +****+                  +********+    ",
+      "     +++++**++               ++*******++    ",
+      "   +++     ****+            +++ +*+++  ++   ",
+      " ++        +****++          ++         ++   ",
+      " ++          +***+          ++           +  ",
+      " ++           ++++         +++           ++ ",
+      " ++            ++++++++++***+          +++  ",
+      " +++  +        ++***********+       +++++   ",
+      "  ++++++++     ++++++++++++++     +++       ",
+      "         ++++++++           +++++++         ",
+    ].join('\n'),
+    },
+  ];
+
+  const pickEggLogo = () => {
+    let last = -1;
+    try {
+      const stored = parseInt(window.localStorage.getItem(EGG_LOGO_KEY), 10);
+      if (Number.isFinite(stored) && stored >= 0 && stored < EGG_LOGOS.length) last = stored;
+    } catch (err) {
+      // localStorage unavailable: still pick a random logo for this load
+    }
+    let index;
+    if (last < 0) {
+      index = Math.floor(Math.random() * EGG_LOGOS.length);
+    } else {
+      index = Math.floor(Math.random() * (EGG_LOGOS.length - 1));
+      if (index >= last) index += 1;
+    }
+    try {
+      window.localStorage.setItem(EGG_LOGO_KEY, String(index));
+    } catch (err) {
+      // ignore storage failures
+    }
+    return EGG_LOGOS[index];
+  };
+
+  const currentLogo = pickEggLogo();
+  const logo3d = { built: false, model: null, raf: 0, stopped: true, initialText: currentLogo.art };
+  if (logoEl) logoEl.textContent = currentLogo.art;
+  if (eggScreen) {
+    eggScreen.setAttribute('aria-label', `${currentLogo.name} ASCII art`);
+    if (asciiStage) {
+      asciiStage.setAttribute('role', 'img');
+      asciiStage.setAttribute('aria-label', `ASCII art: two hands framing the ${currentLogo.name} logo`);
+    }
+  }
 
   const buildLogoModel = () => {
     if (!logoEl || logo3d.built) return;
@@ -933,10 +1108,12 @@
     };
 
     const W = 72;
-    const H = 29;
     const CA = 1.8; // char cell height/width ratio
+    const H = Math.max(24, Math.round((W * rows) / cols));
     const T = 11; // extrusion thickness (in column units)
-    const S = 66 / (cols - 1);
+    const maxW = W - 6;
+    const maxH = (H - 1) * CA - 3.2;
+    const S = Math.min(maxW / (cols - 1), maxH / ((rows - 1) * CA));
     const halfX = ((cols - 1) / 2) * S;
     const halfY = ((rows - 1) / 2) * S * CA;
     let lx = -0.38;
@@ -991,7 +1168,7 @@
         const az = xw * st - yw * sa * ct;
         const bz = ca * ct;
 
-        let iv = clipRange(-60, 60, ax, bx, -halfX, halfX);
+        let iv = clipRange(-80, 80, ax, bx, -halfX, halfX);
         if (!iv) { row[c] = ' '; continue; }
         iv = clipRange(iv[0], iv[1], ay, by, -halfY, halfY);
         if (!iv) { row[c] = ' '; continue; }
@@ -1100,10 +1277,6 @@
       if (logo3d.initialText != null) logoEl.textContent = logo3d.initialText;
     }
   };
-
-  if (logoEl && logo3d.initialText == null) {
-    logo3d.initialText = logoEl.textContent;
-  }
 
   const eggDisabledOnDevice = () =>
     window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 640;
