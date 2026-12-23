@@ -594,11 +594,6 @@
       const cmd = (spaceIdx === -1 ? trimmed : trimmed.slice(0, spaceIdx)).toLowerCase();
       const arg = spaceIdx === -1 ? '' : trimmed.slice(spaceIdx + 1);
 
-      if (cmd === 'cachyos' || cmd === 'shatter') {
-        openEgg();
-        return;
-      }
-
       if (cmd === 'clear' || cmd === 'cls') {
         termHistory.replaceChildren();
         return;
@@ -747,8 +742,8 @@
     });
   }
 
-  // Easter egg: click the avatar (or type `cachyos` in the terminal)
-  // to shatter the screen and reveal the CachyOS ASCII art on pure black.
+  // Easter egg (desktop only): click the avatar to shatter the screen
+  // and reveal the CachyOS ASCII art on pure black.
   const eggScreen = document.getElementById('egg-screen');
   const eggTrigger = document.getElementById('egg-trigger');
   const shatterLayer = document.getElementById('shatter-layer');
@@ -843,8 +838,11 @@
     shatterLayer.appendChild(svg);
   };
 
+  const eggDisabledOnDevice = () =>
+    window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 640;
+
   function openEgg() {
-    if (!eggScreen || eggOpen) return;
+    if (!eggScreen || eggOpen || eggDisabledOnDevice()) return;
     eggOpen = true;
     const origin = eggOrigin || { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     eggOrigin = null;

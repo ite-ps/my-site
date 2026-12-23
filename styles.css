@@ -1557,12 +1557,12 @@ body.is-shattering .code-bg {
   animation: 9s ease-in-out infinite;
 }
 
-.ascii-hand-left {
+.ascii-stage .ascii-hand-left {
   transform-origin: right center;
   animation-name: hand-left;
 }
 
-.ascii-hand-right {
+.ascii-stage .ascii-hand-right {
   transform-origin: left center;
   animation-name: hand-right;
 }
@@ -1583,12 +1583,22 @@ body.is-shattering .code-bg {
 
 @keyframes hand-left {
   0%, 100% { transform: translate3d(0, 0, 0); opacity: .78; }
+  38% { transform: translate3d(.44em, -.28em, 0); opacity: .93; }
+  41% { opacity: .58; }
+  44% { opacity: .93; }
   50% { transform: translate3d(.55em, -.35em, 0); opacity: .95; }
+  56% { opacity: .66; }
+  59% { opacity: .92; }
 }
 
 @keyframes hand-right {
   0%, 100% { transform: translate3d(0, 0, 0); opacity: .74; }
+  40% { transform: translate3d(-.42em, .3em, 0); opacity: .9; }
+  43% { opacity: .55; }
+  46% { opacity: .9; }
   50% { transform: translate3d(-.55em, .4em, 0); opacity: .92; }
+  57% { opacity: .62; }
+  60% { opacity: .88; }
 }
 
 @keyframes logo-float {
@@ -1665,38 +1675,6 @@ body.is-shattering .code-bg {
   .hero-bio,
   .meta-row {
     text-shadow: 0 1px 12px rgba(10, 20, 25, .95), 0 0 4px rgba(10, 20, 25, .85);
-  }
-
-  .egg-screen .ascii-stage {
-    width: 100%;
-    gap: 0;
-    padding: 12px 0;
-    font-size: clamp(5.2px, 2.4vw, 8px);
-  }
-
-  .egg-screen .ascii-hand {
-    position: absolute;
-    top: 50%;
-    z-index: 0;
-    font-size: 4.9px;
-    translate: 0 -50%;
-  }
-
-  .egg-screen .ascii-hand-left { left: -22px; }
-  .egg-screen .ascii-hand-right { right: -22px; }
-
-  .egg-screen .ascii-logo {
-    position: relative;
-    z-index: 1;
-  }
-
-  .egg-hint {
-    bottom: 18px;
-    font-size: 9px;
-  }
-
-  .egg-screen .ascii-stage::before {
-    inset: 20% 18%;
   }
 
   .card {
