@@ -1512,7 +1512,7 @@ body.is-shattering .code-bg {
   max-width: 100%;
   padding: 6px 0;
   font-family: var(--font-mono);
-  font-size: clamp(3.4px, min(1.18vw, 2.6vh), 48px);
+  font-size: clamp(3.4px, min(0.637vw, 1.56vh), 48px);
   line-height: 1.08;
   perspective: 900px;
   user-select: none;
@@ -1537,7 +1537,7 @@ body.is-shattering .code-bg {
 }
 
 .ascii-stage .ascii-hand {
-  font-size: 1.22em;
+  font-size: 0.654em;
   color: rgba(169, 194, 204, .78);
   text-shadow: 0 0 6px rgba(8, 16, 22, .8);
   animation: 9s ease-in-out infinite;
