@@ -594,6 +594,11 @@
       const cmd = (spaceIdx === -1 ? trimmed : trimmed.slice(0, spaceIdx)).toLowerCase();
       const arg = spaceIdx === -1 ? '' : trimmed.slice(spaceIdx + 1);
 
+      if (cmd === 'cachyos' || cmd === 'shatter') {
+        openEgg();
+        return;
+      }
+
       if (cmd === 'clear' || cmd === 'cls') {
         termHistory.replaceChildren();
         return;
@@ -741,4 +746,165 @@
       termInput.focus({ preventScroll: true });
     });
   }
+
+  // Easter egg: click the avatar (or type `cachyos` in the terminal)
+  // to shatter the screen and reveal the CachyOS ASCII art on pure black.
+  const eggScreen = document.getElementById('egg-screen');
+  const eggTrigger = document.getElementById('egg-trigger');
+  const shatterLayer = document.getElementById('shatter-layer');
+  let eggOpen = false;
+  let eggOrigin = null;
+  const eggTimers = [];
+  const eggReduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  const clearEggTimers = () => {
+    while (eggTimers.length) {
+      clearTimeout(eggTimers.pop());
+    }
+  };
+
+  const setPageInert = (state) => {
+    const mainEl = document.querySelector('main');
+    const footEl = document.querySelector('.site-footer');
+    [mainEl, footEl].forEach((el) => {
+      if (el && 'inert' in el) el.inert = state;
+    });
+  };
+
+  const spawnShatter = (cx, cy) => {
+    if (!shatterLayer) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    svg.setAttribute('width', w);
+    svg.setAttribute('height', h);
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('focusable', 'false');
+
+    const flash = document.createElement('div');
+    flash.className = 'shatter-flash';
+    flash.style.setProperty('--x', `${cx}px`);
+    flash.style.setProperty('--y', `${cy}px`);
+    shatterLayer.appendChild(flash);
+
+    const count = w < 640 ? 12 : 16;
+    const reach = Math.hypot(w, h) + 140;
+    const minR = Math.max(64, Math.min(w, h) * 0.11);
+    const maxR = Math.max(minR + 50, Math.min(w, h) * 0.26);
+    const innerPts = [];
+    const outerPts = [];
+
+    for (let i = 0; i < count; i += 1) {
+      const mid = (Math.PI * 2 * i) / count;
+      const angle = mid + (Math.random() - 0.5) * (Math.PI / count) * 0.85;
+      const r = minR + Math.random() * (maxR - minR);
+      innerPts.push([cx + Math.cos(angle) * r, cy + Math.sin(angle) * r]);
+      outerPts.push([cx + Math.cos(angle) * reach, cy + Math.sin(angle) * reach]);
+    }
+
+    const addShard = (points, delay) => {
+      let mx = 0;
+      let my = 0;
+      points.forEach(([x, y]) => {
+        mx += x;
+        my += y;
+      });
+      mx /= points.length;
+      my /= points.length;
+
+      const g = document.createElementNS(ns, 'g');
+      g.setAttribute('class', 'shatter-shard');
+      const poly = document.createElementNS(ns, 'polygon');
+      poly.setAttribute('points', points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' '));
+      g.appendChild(poly);
+
+      const dx = mx - cx;
+      const dy = my - cy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const throwDist = Math.min(w, h) * 0.12 + Math.random() * Math.min(w, h) * 0.2;
+      g.style.setProperty('--tx', `${((dx / dist) * throwDist + (Math.random() - 0.5) * 40).toFixed(1)}px`);
+      g.style.setProperty('--ty', `${((dy / dist) * throwDist + Math.random() * 42 + 16).toFixed(1)}px`);
+      g.style.setProperty('--rot', `${((Math.random() - 0.5) * 80).toFixed(1)}deg`);
+      g.style.setProperty('--dur', `${Math.round(760 + Math.random() * 420)}ms`);
+      g.style.setProperty('--delay', `${delay}ms`);
+      svg.appendChild(g);
+    };
+
+    for (let i = 0; i < count; i += 1) {
+      const j = (i + 1) % count;
+      const p1 = innerPts[i];
+      const p2 = innerPts[j];
+      addShard([[cx, cy], p1, p2], Math.round(Math.random() * 50));
+      addShard([p1, p2, outerPts[j], outerPts[i]], Math.round(Math.random() * 90));
+    }
+
+    shatterLayer.appendChild(svg);
+  };
+
+  function openEgg() {
+    if (!eggScreen || eggOpen) return;
+    eggOpen = true;
+    const origin = eggOrigin || { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+    eggOrigin = null;
+    clearEggTimers();
+
+    if (eggReduced) {
+      eggScreen.classList.add('is-open');
+      eggScreen.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('egg-locked');
+      document.documentElement.classList.add('egg-locked');
+      setPageInert(true);
+      if (typeof eggScreen.focus === 'function') eggScreen.focus({ preventScroll: true });
+      return;
+    }
+
+    document.body.classList.add('is-shattering');
+    spawnShatter(origin.x, origin.y);
+
+    eggTimers.push(setTimeout(() => {
+      eggScreen.classList.add('is-open');
+      eggScreen.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('egg-locked');
+      document.documentElement.classList.add('egg-locked');
+      setPageInert(true);
+      if (typeof eggScreen.focus === 'function') eggScreen.focus({ preventScroll: true });
+    }, 240));
+
+    eggTimers.push(setTimeout(() => {
+      if (shatterLayer) shatterLayer.replaceChildren();
+    }, 1600));
+  }
+
+  function closeEgg() {
+    if (!eggOpen || !eggScreen) return;
+    eggOpen = false;
+    clearEggTimers();
+    eggScreen.classList.remove('is-open');
+    document.body.classList.remove('egg-locked', 'is-shattering');
+    document.documentElement.classList.remove('egg-locked');
+    setPageInert(false);
+    if (shatterLayer) shatterLayer.replaceChildren();
+    if (eggTrigger) eggTrigger.focus({ preventScroll: true });
+    eggScreen.setAttribute('aria-hidden', 'true');
+  }
+
+  if (eggTrigger && eggScreen) {
+    eggTrigger.addEventListener('click', (e) => {
+      eggOrigin = {
+        x: e.clientX || window.innerWidth / 2,
+        y: e.clientY || window.innerHeight / 2,
+      };
+      openEgg();
+    });
+  }
+
+  if (eggScreen) {
+    eggScreen.addEventListener('click', closeEgg);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && eggOpen) closeEgg();
+  });
 })();
