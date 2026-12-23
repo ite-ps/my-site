@@ -1551,7 +1551,7 @@ body.is-shattering .code-bg {
 }
 
 .ascii-stage .ascii-hand {
-  font-size: 1.07em;
+  font-size: 1.22em;
   color: rgba(169, 194, 204, .78);
   text-shadow: 0 0 6px rgba(8, 16, 22, .8);
   animation: 9s ease-in-out infinite;
@@ -1568,7 +1568,7 @@ body.is-shattering .code-bg {
 }
 
 .ascii-stage .ascii-logo {
-  font-size: 0.8em;
+  font-size: 0.64em;
   background-image: linear-gradient(105deg, var(--cyan) 0%, var(--ice) 28%, #ffffff 48%, var(--frost) 52%, var(--ice) 72%, var(--cyan) 100%);
   background-size: 260% 100%;
   background-position: 50% 0;
@@ -1678,7 +1678,7 @@ body.is-shattering .code-bg {
     position: absolute;
     top: 50%;
     z-index: 0;
-    font-size: 4.5px;
+    font-size: 4.9px;
     translate: 0 -50%;
   }
 
