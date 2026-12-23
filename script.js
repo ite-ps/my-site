@@ -751,6 +751,7 @@
   let eggOrigin = null;
   const eggTimers = [];
   const eggReduced = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const eggRand = (min, max) => min + Math.random() * (max - min);
 
   const clearEggTimers = () => {
     while (eggTimers.length) {
@@ -770,13 +771,8 @@
     if (!shatterLayer) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    svg.setAttribute('width', w);
-    svg.setAttribute('height', h);
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
+    const minDim = Math.min(w, h);
+    shatterLayer.replaceChildren();
 
     const flash = document.createElement('div');
     flash.className = 'shatter-flash';
@@ -784,59 +780,330 @@
     flash.style.setProperty('--y', `${cy}px`);
     shatterLayer.appendChild(flash);
 
-    const count = w < 640 ? 12 : 16;
-    const reach = Math.hypot(w, h) + 140;
-    const minR = Math.max(64, Math.min(w, h) * 0.11);
-    const maxR = Math.max(minR + 50, Math.min(w, h) * 0.26);
-    const innerPts = [];
-    const outerPts = [];
+    const shock = document.createElement('div');
+    shock.className = 'shatter-shock';
+    shock.style.setProperty('--x', `${cx}px`);
+    shock.style.setProperty('--y', `${cy}px`);
+    shatterLayer.appendChild(shock);
+
+    const ns = 'http://www.w3.org/2000/svg';
+    const cracks = document.createElementNS(ns, 'svg');
+    cracks.setAttribute('class', 'shatter-cracks');
+    cracks.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    cracks.setAttribute('width', w);
+    cracks.setAttribute('height', h);
+    cracks.setAttribute('aria-hidden', 'true');
+    cracks.setAttribute('focusable', 'false');
+
+    const addLine = (a, b, opacity) => {
+      const line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', a[0].toFixed(1));
+      line.setAttribute('y1', a[1].toFixed(1));
+      line.setAttribute('x2', b[0].toFixed(1));
+      line.setAttribute('y2', b[1].toFixed(1));
+      line.setAttribute('stroke-opacity', opacity.toFixed(2));
+      cracks.appendChild(line);
+    };
+
+    const count = 12;
+    const reach = Math.hypot(w, h) + 170;
+    const r1Base = Math.max(46, minDim * 0.075);
+    const r2Base = Math.max(125, minDim * 0.235);
+    const p1 = [];
+    const p2 = [];
+    const outer = [];
 
     for (let i = 0; i < count; i += 1) {
       const mid = (Math.PI * 2 * i) / count;
-      const angle = mid + (Math.random() - 0.5) * (Math.PI / count) * 0.85;
-      const r = minR + Math.random() * (maxR - minR);
-      innerPts.push([cx + Math.cos(angle) * r, cy + Math.sin(angle) * r]);
-      outerPts.push([cx + Math.cos(angle) * reach, cy + Math.sin(angle) * reach]);
+      const angle = mid + (Math.random() - 0.5) * (Math.PI * 2 / count) * 0.42;
+      const r1 = r1Base * eggRand(0.72, 1.35);
+      const r2 = r2Base * eggRand(0.72, 1.42);
+      p1.push([cx + Math.cos(angle) * r1, cy + Math.sin(angle) * r1]);
+      p2.push([cx + Math.cos(angle) * r2, cy + Math.sin(angle) * r2]);
+      outer.push([cx + Math.cos(angle) * reach, cy + Math.sin(angle) * reach]);
+      addLine([cx, cy], p1[i], 0.9);
+      addLine(p1[i], p2[i], 0.62);
     }
+    for (let i = 0; i < count; i += 1) {
+      const j = (i + 1) % count;
+      addLine(p1[i], p1[j], 0.58);
+      addLine(p2[i], p2[j], 0.42);
+    }
+    shatterLayer.appendChild(cracks);
 
-    const addShard = (points, delay) => {
-      let mx = 0;
-      let my = 0;
+    const addShard = (points, ring) => {
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      let cX = 0;
+      let cY = 0;
       points.forEach(([x, y]) => {
-        mx += x;
-        my += y;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+        cX += x;
+        cY += y;
       });
-      mx /= points.length;
-      my /= points.length;
+      cX /= points.length;
+      cY /= points.length;
 
-      const g = document.createElementNS(ns, 'g');
-      g.setAttribute('class', 'shatter-shard');
-      const poly = document.createElementNS(ns, 'polygon');
-      poly.setAttribute('points', points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' '));
-      g.appendChild(poly);
+      const width = Math.max(1, maxX - minX);
+      const height = Math.max(1, maxY - minY);
+      const shard = document.createElement('div');
+      shard.className = 'shatter-shard';
+      shard.style.left = `${minX.toFixed(1)}px`;
+      shard.style.top = `${minY.toFixed(1)}px`;
+      shard.style.width = `${width.toFixed(1)}px`;
+      shard.style.height = `${height.toFixed(1)}px`;
+      shard.style.clipPath = `polygon(${points.map(([x, y]) => `${(x - minX).toFixed(1)}px ${(y - minY).toFixed(1)}px`).join(', ')})`;
 
-      const dx = mx - cx;
-      const dy = my - cy;
+      const dx = cX - cx;
+      const dy = cY - cy;
       const dist = Math.hypot(dx, dy) || 1;
-      const throwDist = Math.min(w, h) * 0.12 + Math.random() * Math.min(w, h) * 0.2;
-      g.style.setProperty('--tx', `${((dx / dist) * throwDist + (Math.random() - 0.5) * 40).toFixed(1)}px`);
-      g.style.setProperty('--ty', `${((dy / dist) * throwDist + Math.random() * 42 + 16).toFixed(1)}px`);
-      g.style.setProperty('--rot', `${((Math.random() - 0.5) * 80).toFixed(1)}deg`);
-      g.style.setProperty('--dur', `${Math.round(760 + Math.random() * 420)}ms`);
-      g.style.setProperty('--delay', `${delay}ms`);
-      svg.appendChild(g);
+      const ringBoost = ring === 'inner' ? 0.8 : ring === 'mid' ? 1.15 : 1.5;
+      const throwDist = minDim * (0.16 + Math.random() * 0.24) * ringBoost;
+      const tx = (dx / dist) * throwDist + eggRand(-45, 45);
+      const ty = (dy / dist) * throwDist + eggRand(8, 70);
+      const tz = eggRand(-140, 260) * (ring === 'outer' ? 1.15 : 1);
+      const rx = eggRand(-65, 65);
+      const ry = eggRand(-65, 65);
+      const rz = eggRand(-115, 115);
+      const delay = Math.round(ring === 'inner' ? eggRand(0, 45) : eggRand(20, 95));
+      const dur = Math.round(eggRand(820, 1180));
+      shard.style.setProperty('--tx', `${tx.toFixed(1)}px`);
+      shard.style.setProperty('--ty', `${ty.toFixed(1)}px`);
+      shard.style.setProperty('--tz', `${tz.toFixed(1)}px`);
+      shard.style.setProperty('--rx', `${rx.toFixed(1)}deg`);
+      shard.style.setProperty('--ry', `${ry.toFixed(1)}deg`);
+      shard.style.setProperty('--rz', `${rz.toFixed(1)}deg`);
+      shard.style.setProperty('--ang', `${Math.round(eggRand(0, 360))}deg`);
+      shard.style.setProperty('--dur', `${dur}ms`);
+      shard.style.setProperty('--delay', `${delay}ms`);
+      shatterLayer.appendChild(shard);
     };
 
     for (let i = 0; i < count; i += 1) {
       const j = (i + 1) % count;
-      const p1 = innerPts[i];
-      const p2 = innerPts[j];
-      addShard([[cx, cy], p1, p2], Math.round(Math.random() * 50));
-      addShard([p1, p2, outerPts[j], outerPts[i]], Math.round(Math.random() * 90));
+      addShard([[cx, cy], p1[i], p1[j]], 'inner');
+      addShard([p1[i], p1[j], p2[j], p2[i]], 'mid');
+      addShard([p2[i], p2[j], outer[j], outer[i]], 'outer');
     }
-
-    shatterLayer.appendChild(svg);
   };
+
+  // --- 3D ASCII CachyOS logo (extruded, rotating) ---
+  const logoEl = eggScreen ? eggScreen.querySelector('.ascii-logo') : null;
+  const LOGO_CHARS = ' .:-=+*#%@';
+  const logo3d = { built: false, model: null, raf: 0, stopped: true, initialText: null };
+
+  const buildLogoModel = () => {
+    if (!logoEl || logo3d.built) return;
+    const raw = (logo3d.initialText || logoEl.textContent).replace(/^\n+/, '').replace(/\n+$/, '');
+    const lines = raw.split('\n');
+    const rows = lines.length;
+    const cols = lines.reduce((m, line) => Math.max(m, line.length), 0);
+    const mask = new Float32Array(cols * rows);
+    const albedo = new Float32Array(cols * rows);
+    const density = {};
+    for (let i = 0; i < LOGO_CHARS.length; i += 1) {
+      density[LOGO_CHARS[i]] = i / (LOGO_CHARS.length - 1);
+    }
+    lines.forEach((line, y) => {
+      for (let x = 0; x < cols; x += 1) {
+        const ch = line[x] || ' ';
+        if (ch !== ' ' && ch !== '\t') {
+          mask[y * cols + x] = 1;
+          albedo[y * cols + x] = density[ch] || 0.5;
+        }
+      }
+    });
+
+    const sample = (arr, u, v) => {
+      if (u < 0 || v < 0 || u > cols - 1 || v > rows - 1) return 0;
+      const x0 = Math.floor(u);
+      const y0 = Math.floor(v);
+      const x1 = x0 + 1 < cols ? x0 + 1 : cols - 1;
+      const y1 = y0 + 1 < rows ? y0 + 1 : rows - 1;
+      const fx = u - x0;
+      const fy = v - y0;
+      const top = arr[y0 * cols + x0] * (1 - fx) + arr[y0 * cols + x1] * fx;
+      const bottom = arr[y1 * cols + x0] * (1 - fx) + arr[y1 * cols + x1] * fx;
+      return top * (1 - fy) + bottom * fy;
+    };
+
+    const W = 72;
+    const H = 29;
+    const CA = 1.8; // char cell height/width ratio
+    const T = 11; // extrusion thickness (in column units)
+    const S = 66 / (cols - 1);
+    const halfX = ((cols - 1) / 2) * S;
+    const halfY = ((rows - 1) / 2) * S * CA;
+    let lx = -0.38;
+    let ly = -0.55;
+    let lz = 0.74;
+    const len = Math.hypot(lx, ly, lz);
+    lx /= len;
+    ly /= len;
+    lz /= len;
+
+    logo3d.model = { W, H, CA, T, S, cols, rows, halfX, halfY, mask, albedo, sample, light: [lx, ly, lz] };
+    logo3d.built = true;
+  };
+
+  const clipRange = (lo, hi, a, b, mn, mx) => {
+    if (Math.abs(b) < 1e-7) {
+      return a >= mn - 1e-9 && a <= mx + 1e-9 ? [lo, hi] : null;
+    }
+    let t1 = (mn - a) / b;
+    let t2 = (mx - a) / b;
+    if (t1 > t2) {
+      const tmp = t1;
+      t1 = t2;
+      t2 = tmp;
+    }
+    if (t1 > lo) lo = t1;
+    if (t2 < hi) hi = t2;
+    return lo <= hi ? [lo, hi] : null;
+  };
+
+  const renderLogoFrame = (theta, alpha) => {
+    const m = logo3d.model;
+    const { W, H, CA, T, S, cols, rows, halfX, halfY, mask, albedo, sample, light } = m;
+    const ct = Math.cos(theta);
+    const st = Math.sin(theta);
+    const ca = Math.cos(alpha);
+    const sa = Math.sin(alpha);
+    const out = new Array(H);
+    const halfT = T / 2;
+    const maxIdx = LOGO_CHARS.length - 1;
+
+    for (let r = 0; r < H; r += 1) {
+      const yw = (r - (H - 1) / 2) * CA;
+      const row = new Array(W);
+      for (let c = 0; c < W; c += 1) {
+        const xw = c - (W - 1) / 2;
+        // local coords = a + b * zw  (inverse of Rx(alpha) * Ry(theta))
+        const ax = xw * ct + yw * sa * st;
+        const bx = -ca * st;
+        const ay = yw * ca;
+        const by = sa;
+        const az = xw * st - yw * sa * ct;
+        const bz = ca * ct;
+
+        let iv = clipRange(-60, 60, ax, bx, -halfX, halfX);
+        if (!iv) { row[c] = ' '; continue; }
+        iv = clipRange(iv[0], iv[1], ay, by, -halfY, halfY);
+        if (!iv) { row[c] = ' '; continue; }
+        iv = clipRange(iv[0], iv[1], az, bz, -halfT, halfT);
+        if (!iv) { row[c] = ' '; continue; }
+
+        const lo = iv[0];
+        let zw = iv[1];
+        const step = 0.55;
+        let hu = 0;
+        let hv = 0;
+        let hz = 0;
+        let hit = false;
+        while (zw >= lo) {
+          const lx = ax + bx * zw;
+          const ly = ay + by * zw;
+          const lz = az + bz * zw;
+          const u = lx / S + (cols - 1) / 2;
+          const v = ly / (S * CA) + (rows - 1) / 2;
+          if (u >= 0 && u <= cols - 1 && v >= 0 && v <= rows - 1 && sample(mask, u, v) > 0.47) {
+            hu = u;
+            hv = v;
+            hz = lz;
+            hit = true;
+            break;
+          }
+          zw -= step;
+        }
+        if (!hit) { row[c] = ' '; continue; }
+
+        const onFace = Math.abs(Math.abs(hz) - halfT) < 1.05;
+        let nx = 0;
+        let ny = 0;
+        let nz = 0;
+        let albedoVal = 1;
+        if (onFace) {
+          nz = hz >= 0 ? 1 : -1;
+          const a = sample(albedo, hu, hv);
+          albedoVal = 0.45 + 0.55 * Math.max(0.1, Math.min(1, a * 1.25));
+        } else {
+          const e = 0.65;
+          const gu = (sample(mask, hu + e, hv) - sample(mask, hu - e, hv)) / (2 * e) / S;
+          const gv = (sample(mask, hu, hv + e) - sample(mask, hu, hv - e)) / (2 * e) / (S * CA);
+          nx = -gu;
+          ny = -gv;
+          const nl = Math.hypot(nx, ny);
+          if (nl < 1e-5) { nx = 0; ny = 1; } else { nx /= nl; ny /= nl; }
+          nz = 0;
+        }
+
+        // local normal -> world: Rx(alpha) * Ry(theta)
+        const nx1 = nx * ct + nz * st;
+        const ny1 = ny;
+        const nz1 = -nx * st + nz * ct;
+        const nx2 = nx1;
+        const ny2 = ny1 * ca - nz1 * sa;
+        const nz2 = ny1 * sa + nz1 * ca;
+        const lam = Math.max(0, nx2 * light[0] + ny2 * light[1] + nz2 * light[2]);
+        let br;
+        if (onFace) {
+          br = (0.28 + 0.72 * lam) * albedoVal;
+        } else {
+          br = 0.32 + 0.68 * lam;
+        }
+        br = Math.max(0, Math.min(1, br));
+        const ci = Math.max(1, Math.min(maxIdx, Math.round(br * maxIdx)));
+        row[c] = LOGO_CHARS[ci];
+      }
+      out[r] = row.join('');
+    }
+    return out.join('\n');
+  };
+
+  const startLogo3D = () => {
+    if (!logoEl || eggReduced) return;
+    buildLogoModel();
+    if (!logo3d.model) return;
+    logo3d.stopped = false;
+    logoEl.classList.add('is-3d');
+    const start = performance.now();
+    let last = 0;
+    logoEl.textContent = renderLogoFrame(0, -0.16);
+    const tick = (now) => {
+      if (logo3d.stopped) return;
+      if (now - last >= 31) {
+        const t = (now - start) / 1000;
+        const tau = Math.max(0, t - 0.35);
+        const theta = 0.88 * (tau - 0.45 * (1 - Math.exp(-tau / 0.45)));
+        const alpha = -0.16 + 0.055 * Math.sin(t * 0.75);
+        logoEl.textContent = renderLogoFrame(theta, alpha);
+        last = now;
+      }
+      logo3d.raf = requestAnimationFrame(tick);
+    };
+    logo3d.raf = requestAnimationFrame(tick);
+  };
+
+  const stopLogo3D = () => {
+    logo3d.stopped = true;
+    if (logo3d.raf) {
+      cancelAnimationFrame(logo3d.raf);
+      logo3d.raf = 0;
+    }
+    if (logoEl) {
+      logoEl.classList.remove('is-3d');
+      if (logo3d.initialText != null) logoEl.textContent = logo3d.initialText;
+    }
+  };
+
+  if (logoEl && logo3d.initialText == null) {
+    logo3d.initialText = logoEl.textContent;
+  }
 
   const eggDisabledOnDevice = () =>
     window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 640;
@@ -844,6 +1111,9 @@
   function openEgg() {
     if (!eggScreen || eggOpen || eggDisabledOnDevice()) return;
     eggOpen = true;
+    eggScreen.classList.remove('is-closing');
+    eggScreen.style.setProperty('--px', '0');
+    eggScreen.style.setProperty('--py', '0');
     const origin = eggOrigin || { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     eggOrigin = null;
     clearEggTimers();
@@ -868,24 +1138,32 @@
       document.documentElement.classList.add('egg-locked');
       setPageInert(true);
       if (typeof eggScreen.focus === 'function') eggScreen.focus({ preventScroll: true });
-    }, 240));
+      startLogo3D();
+    }, 230));
 
     eggTimers.push(setTimeout(() => {
       if (shatterLayer) shatterLayer.replaceChildren();
-    }, 1600));
+    }, 1750));
   }
 
   function closeEgg() {
     if (!eggOpen || !eggScreen) return;
     eggOpen = false;
     clearEggTimers();
+    stopLogo3D();
+    eggScreen.classList.add('is-closing');
     eggScreen.classList.remove('is-open');
+    eggScreen.style.setProperty('--px', '0');
+    eggScreen.style.setProperty('--py', '0');
     document.body.classList.remove('egg-locked', 'is-shattering');
     document.documentElement.classList.remove('egg-locked');
     setPageInert(false);
     if (shatterLayer) shatterLayer.replaceChildren();
     if (eggTrigger) eggTrigger.focus({ preventScroll: true });
     eggScreen.setAttribute('aria-hidden', 'true');
+    eggTimers.push(setTimeout(() => {
+      eggScreen.classList.remove('is-closing');
+    }, 420));
   }
 
   if (eggTrigger && eggScreen) {
@@ -900,6 +1178,13 @@
 
   if (eggScreen) {
     eggScreen.addEventListener('click', closeEgg);
+    eggScreen.addEventListener('pointermove', (e) => {
+      if (!eggOpen || eggReduced) return;
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      eggScreen.style.setProperty('--px', nx.toFixed(3));
+      eggScreen.style.setProperty('--py', ny.toFixed(3));
+    });
   }
 
   document.addEventListener('keydown', (e) => {

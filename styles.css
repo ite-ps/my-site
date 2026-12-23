@@ -1418,13 +1418,38 @@ h1 {
   position: relative;
   z-index: 1;
   opacity: 0;
-  transform: scale(.96);
-  transition: opacity .9s ease .08s, transform 1.2s var(--ease) .08s;
+  transform: scale(.965);
+  transition: opacity .35s ease, transform .4s ease, filter .35s ease;
 }
 
 .egg-screen.is-open .ascii-stage {
   opacity: 1;
   transform: none;
+  transition: none;
+  animation: scene-materialize 1.35s linear both, holo-jitter 11s steps(1) 1.7s infinite;
+}
+
+.egg-screen.is-closing .ascii-stage {
+  transition: none;
+  animation: scene-out .38s ease-in both;
+}
+
+.egg-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 2;
+  height: 24vh;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(180deg, transparent, rgba(111, 191, 216, .09) 42%, rgba(220, 246, 255, .26) 50%, rgba(111, 191, 216, .09) 58%, transparent);
+  mix-blend-mode: screen;
+  transform: translateY(-30vh);
+}
+
+.egg-screen.is-open .egg-scan {
+  animation: egg-scan 1.3s cubic-bezier(.2, .6, .3, 1) .05s forwards;
 }
 
 .shatter-layer {
@@ -1433,6 +1458,8 @@ h1 {
   z-index: 300;
   overflow: hidden;
   pointer-events: none;
+  perspective: 1150px;
+  transform-style: preserve-3d;
 }
 
 .shatter-layer svg {
@@ -1443,16 +1470,24 @@ h1 {
   height: 100%;
 }
 
-.shatter-layer polygon {
-  fill: rgba(191, 224, 236, .09);
-  stroke: rgba(214, 243, 252, .78);
+.shatter-cracks {
+  animation: cracks-fade .5s ease-out .06s forwards;
+}
+
+.shatter-cracks line {
+  stroke: rgba(214, 243, 252, .82);
   stroke-width: 1;
-  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
 
 .shatter-shard {
-  transform-box: fill-box;
+  position: absolute;
   transform-origin: center;
+  background:
+    linear-gradient(var(--ang, 135deg), rgba(224, 247, 255, .22), rgba(111, 191, 216, .055) 42%, rgba(232, 250, 255, .16) 68%, rgba(10, 20, 25, .03));
+  filter: drop-shadow(0 0 1px rgba(225, 248, 255, .8)) drop-shadow(0 0 5px rgba(111, 191, 216, .2));
+  will-change: transform, opacity;
   animation: shard-fly var(--dur, 950ms) cubic-bezier(.16, .72, .28, 1) var(--delay, 0ms) forwards;
 }
 
@@ -1460,24 +1495,85 @@ h1 {
   position: absolute;
   left: var(--x);
   top: var(--y);
-  width: 520px;
-  height: 520px;
+  width: 560px;
+  height: 560px;
   translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(230, 250, 255, .8), rgba(191, 224, 236, .22) 45%, transparent 72%);
+  background: radial-gradient(closest-side, rgba(230, 250, 255, .85), rgba(191, 224, 236, .22) 45%, transparent 72%);
   mix-blend-mode: screen;
-  animation: shatter-flash .55s ease-out forwards;
+  animation: shatter-flash .6s ease-out forwards;
+}
+
+.shatter-shock {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 26px;
+  height: 26px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 1px solid rgba(220, 246, 255, .6);
+  box-shadow: 0 0 14px rgba(111, 191, 216, .35), inset 0 0 10px rgba(111, 191, 216, .25);
+  animation: shatter-shock .72s cubic-bezier(.15, .65, .3, 1) forwards;
 }
 
 @keyframes shard-fly {
-  0% { transform: translate(0, 0) rotate(0deg); opacity: .98; }
-  20% { opacity: .95; }
-  100% { transform: translate(var(--tx, 0px), var(--ty, 0px)) rotate(var(--rot, 0deg)); opacity: 0; }
+  0% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg); opacity: .98; }
+  14% { opacity: .98; }
+  100% {
+    transform: translate3d(var(--tx, 0px), var(--ty, 0px), var(--tz, 0px)) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotateZ(var(--rz, 0deg));
+    opacity: 0;
+  }
+}
+
+@keyframes cracks-fade {
+  0% { opacity: 1; }
+  40% { opacity: .9; }
+  100% { opacity: 0; }
 }
 
 @keyframes shatter-flash {
   from { opacity: 1; transform: scale(.2); }
-  to { opacity: 0; transform: scale(1.45); }
+  to { opacity: 0; transform: scale(1.5); }
+}
+
+@keyframes shatter-shock {
+  0% { width: 26px; height: 26px; opacity: .9; }
+  100% { width: 160vmax; height: 160vmax; opacity: 0; }
+}
+
+@keyframes scene-materialize {
+  0% { opacity: 0; filter: blur(10px) brightness(1.9); transform: scale(1.05); }
+  10% { opacity: .36; filter: blur(5px) brightness(1.45); }
+  18% { opacity: .08; }
+  32% { opacity: .82; filter: blur(2px) brightness(1.18); }
+  38% { opacity: .3; }
+  52% { opacity: 1; filter: blur(1px) brightness(1.05); transform: scale(1); }
+  60% { opacity: .7; }
+  72% { opacity: 1; filter: blur(0) brightness(1); }
+  100% { opacity: 1; filter: none; transform: scale(1); }
+}
+
+@keyframes scene-out {
+  0% { opacity: 1; filter: none; transform: scale(1); }
+  30% { opacity: .45; filter: blur(2px) brightness(1.35); transform: translateX(-2px) skewX(.4deg); }
+  55% { opacity: .75; transform: translateX(1px); }
+  100% { opacity: 0; filter: blur(8px); transform: scale(1.04); }
+}
+
+@keyframes holo-jitter {
+  0%, 90%, 100% { transform: translate(0, 0) skewX(0deg); }
+  91% { transform: translate(-1.5px, 0) skewX(.35deg); }
+  92% { transform: translate(1px, -1px); }
+  93% { transform: translate(-1px, 1px) skewX(-.25deg); }
+  94% { transform: translate(0, 0); }
+}
+
+@keyframes egg-scan {
+  0% { opacity: 0; transform: translateY(-30vh); }
+  14% { opacity: 1; }
+  82% { opacity: .8; }
+  100% { opacity: 0; transform: translateY(105vh); }
 }
 
 html.egg-locked,
@@ -1500,6 +1596,16 @@ body.is-shattering .site-footer {
 
 body.is-shattering .code-bg {
   opacity: .4;
+}
+
+.egg-screen .ascii-hand {
+  transition: translate .4s ease-out;
+  translate: calc(var(--px, 0) * 9px) calc(var(--py, 0) * 5px);
+}
+
+.egg-screen .ascii-logo {
+  transition: translate .4s ease-out;
+  translate: calc(var(--px, 0) * -14px) calc(var(--py, 0) * -8px);
 }
 
 .ascii-stage {
@@ -1565,6 +1671,16 @@ body.is-shattering .code-bg {
   filter: drop-shadow(0 0 8px rgba(111, 191, 216, .58));
   transform-style: preserve-3d;
   animation: logo-float 6.5s ease-in-out infinite, logo-shine 7.5s linear infinite;
+}
+
+.ascii-stage .ascii-logo.is-3d {
+  font-size: 0.48em;
+  animation: logo-float-3d 6.5s ease-in-out infinite, logo-shine 7.5s linear infinite;
+}
+
+@keyframes logo-float-3d {
+  0%, 100% { transform: translateY(-.18em) scale(1); }
+  50% { transform: translateY(.22em) scale(1.025); }
 }
 
 @keyframes hand-left {
@@ -1697,8 +1813,17 @@ body.is-shattering .code-bg {
   .ascii-logo,
   .ascii-stage::before,
   .shatter-shard,
-  .shatter-flash {
+  .shatter-flash,
+  .shatter-shock,
+  .shatter-cracks,
+  .egg-scan,
+  .egg-screen.is-open .ascii-stage {
     animation: none !important;
+  }
+  .egg-screen.is-open .ascii-stage {
+    opacity: 1;
+    transform: none;
+    filter: none;
   }
   .js .reveal,
   .reveal,
